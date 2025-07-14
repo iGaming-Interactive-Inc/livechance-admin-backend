@@ -1,0 +1,105 @@
+import AWS from 'aws-sdk'
+import { v4 as uuid } from 'uuid'
+import ajv from '../../libs/ajv'
+import ServiceBase from '../../libs/serviceBase'
+import config from '../../configs/app.config'
+import { s3FetchAndDelete, s3FileUpload } from '../../utils/s3.utils'
+import { BONUS_TYPES } from '../../libs/constants'
+
+const schema = {
+  type: 'object',
+  properties: {
+    minDeposit: { type: 'string' },
+    maxDepositBonusAmount: { type: 'string' },
+    percentage: {
+      type: 'string'
+    },
+    title: { type: 'string' },
+    termsAndConditions: { type: 'string' },
+    description: { type: 'string' },
+    daysToClear: { type: 'string' },
+    active: { type: 'string' },
+    imageFile: { type: 'string' },
+    wageringMultiplier: { type: 'string' },
+    validFrom: { type: 'string' },
+    validUpto: { type: 'string' },
+    visibleInPromotion: { type: 'string' },
+    claimedCount: { type: 'string' },
+    currencyCode: { type: 'string' }
+  },
+  required: ['title', 'termsAndConditions', 'description', 'currencyCode', 'maxDepositBonusAmount', 'percentage', 'claimedCount', 'daysToClear']
+}
+
+const constraints = ajv.compile(schema)
+
+export default class CreateDepositBonusService extends ServiceBase {
+  get constraints () {
+    return constraints
+  }
+
+  async run () {
+    const {
+      dbModels: { Bonus: BonusModel },
+      sequelizeTransaction,
+      auth: { adminId }
+    } = this.context
+
+    const { imageFile, minDeposit, percentage, maxDepositBonusAmount, currencyCode, validFrom, validUpto, title, claimedCount, active, termsAndConditions, description, daysToClear, wageringMultiplier, visibleInPromotion } = this.args
+
+    const newBonus = {
+      promotionTitle: title,
+      active,
+      maxDepositBonusAmount,
+      termsAndConditions,
+      description,
+      currencyCode,
+      bonusType: BONUS_TYPES.DEPOSIT,
+      actioneeId: adminId,
+      bonusPercent: JSON.parse(percentage),
+      validFrom,
+      validUpto,
+      claimedCount,
+      wageringMultiplier,
+      visibleInPromotion,
+      minDeposit,
+      daysToClear
+    }
+
+    try {
+      if (imageFile) {
+        const bucketName = config.get('aws.s3.bucket_name')
+
+        let storedImagePath = {}
+        const originalName = imageFile.originalname.split('.')[0]
+        let fileName = `bonus/${originalName}_${uuid()}.${imageFile.mimetype.split('/')[1]}`
+        fileName = fileName.split(' ').join('')
+
+        // Configuring AWS S3 object
+        await AWS.config.update({
+          accessKeyId: config.get('aws.s3.access_key_id') || null,
+          secretAccessKey: config.get('aws.s3.secret_access_key') || null,
+          region: config.get('aws.s3.region')
+        })
+
+        const bucketPath = fileName
+        const s3Bucket = new AWS.S3({ params: { Bucket: bucketName } })
+
+        await s3FetchAndDelete(s3Bucket, bucketName, bucketPath)
+        storedImagePath = await s3FileUpload(s3Bucket, bucketPath, imageFile, bucketName)
+        if (storedImagePath) {
+          newBonus.imageUrl = storedImagePath.Location
+        } else {
+          return this.addError('FileUploadFailedErrorType', 'File upload failed')
+        }
+      }
+
+      const newDepositBonus = await BonusModel.create(newBonus, {
+        transaction: sequelizeTransaction
+      })
+
+      return newDepositBonus.toJSON()
+    } catch (e) {
+      return this.addError('SomethingWentWrongErrorType', 'Something went wrong')
+    }
+  }
+}

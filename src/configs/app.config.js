@@ -1,0 +1,320 @@
+import convict from 'convict'
+import dotenv from 'dotenv'
+import fs from 'fs'
+
+if (fs.existsSync('.env')) {
+  const envConfig = dotenv.parse(fs.readFileSync('.env'))
+
+  for (const key in envConfig) {
+    process.env[key] = envConfig[key]
+  }
+}
+
+const config = convict({
+  app: {
+    name: {
+      doc: 'Name of the service',
+      format: String,
+      default: 'live-chance-admin-backend'
+    },
+    app_name: {
+      doc: 'Name of the application',
+      format: String,
+      default: 'Live Chance',
+      env: 'APP_NAME'
+    }
+  },
+
+  user_frontend_app_url: {
+    format: String,
+    default: '',
+    env: 'APP_USER_FRONTEND_URL'
+  },
+
+  user_backend_app_url: {
+    format: String,
+    default: '',
+    env: 'APP_USER_BACKEND_URL'
+  },
+
+  admin_frontend_app_url: {
+    format: String,
+    default: '',
+    env: 'APP_ADMIN_FRONTEND_URL'
+  },
+  game_engine_url: {
+    format: String,
+    default: 'http://game-engine-and-queue-workers-dashboard:8080',
+    env: 'GAME_ENGINE_URL'
+  },
+
+  env: {
+    doc: 'The application environment.',
+    format: ['production', 'development', 'staging', 'test'],
+    default: 'development',
+    env: 'NODE_ENV'
+  },
+
+  port: {
+    doc: 'The port to bind.',
+    format: 'port',
+    default: 8080,
+    env: 'PORT'
+  },
+
+  db: {
+    name: {
+      doc: 'Database Name',
+      format: String,
+      default: 'api',
+      env: 'DB_NAME'
+    },
+    username: {
+      doc: 'Database user',
+      format: String,
+      default: 'postgres',
+      env: 'DB_USERNAME'
+    },
+    password: {
+      doc: 'Database password',
+      format: '*',
+      default: 'postgres',
+      env: 'DB_PASSWORD'
+    },
+    host: {
+      doc: 'DB host',
+      format: String,
+      default: '127.0.0.1',
+      env: 'DB_HOST'
+    },
+    port: {
+      doc: 'DB PORT',
+      format: 'port',
+      default: '5432',
+      env: 'DB_PORT'
+    }
+  },
+
+  slave_db: {
+    name: {
+      doc: 'Database Name',
+      format: String,
+      default: 'api',
+      env: 'SLAVE_DB_NAME'
+    },
+    username: {
+      doc: 'Database user',
+      format: String,
+      default: 'postgres',
+      env: 'SLAVE_DB_USERNAME'
+    },
+    password: {
+      doc: 'Database password',
+      format: '*',
+      default: 'postgres',
+      env: 'SLAVE_DB_PASSWORD'
+    },
+    host: {
+      doc: 'DB host',
+      format: String,
+      default: '127.0.0.1',
+      env: 'SLAVE_DB_HOST'
+    },
+    port: {
+      doc: 'DB PORT',
+      format: 'port',
+      default: '5432',
+      env: 'SLAVE_DB_PORT'
+    }
+  },
+
+  redis_db: {
+    password: {
+      doc: 'Redis Database password',
+      format: '*',
+      default: '',
+      env: 'REDIS_DB_PASSWORD'
+    },
+    host: {
+      doc: 'Redis DB host',
+      format: String,
+      default: '127.0.0.1',
+      env: 'REDIS_DB_HOST'
+    },
+    port: {
+      doc: 'Redis DB PORT',
+      format: 'port',
+      default: 6379,
+      env: 'REDIS_DB_PORT'
+    }
+  },
+
+  log_level: {
+    doc: 'level of logs to show',
+    format: String,
+    default: 'debug',
+    env: 'LOG_LEVEL'
+  },
+
+  jwt: {
+    login_token_secret: {
+      doc: 'JWT Secret Key',
+      format: String,
+      default: 'secretkey',
+      env: 'JWT_LOGIN_SECRET'
+    },
+    login_token_expiry: {
+      doc: 'JWT Expiry time',
+      format: String,
+      default: '1d',
+      env: 'JWT_LOGIN_TOKEN_EXPIRY'
+    }
+  },
+
+  bcrypt: {
+    hashing_rounds: {
+      doc: 'Bcrypt Hashing rounds',
+      default: 15,
+      format: Number,
+      env: 'HASHING_ROUNDS'
+    }
+  },
+
+  web_app: {
+    whitelist: {
+      default: [],
+      format: Array,
+      env: 'WHITELIST'
+    }
+  },
+
+  aws: {
+    s3: {
+      region: {
+        doc: 'S3 region name',
+        format: String,
+        default: '',
+        env: 'AWS_S3_REGION'
+      },
+      bucket_name: {
+        doc: 'bucket name',
+        format: String,
+        default: '',
+        env: 'AWS_S3_BUCKET_NAME'
+      },
+      stream_bucket_name: {
+        doc: 'stream_bucket name',
+        format: String,
+        default: '',
+        env: 'AWS_S3_BUCKET_NAME_STREAM'
+      },
+      access_key_id: {
+        doc: 'access key id',
+        format: String,
+        default: '',
+        env: 'AWS_S3_ACCESS_KEY_ID'
+      },
+      secret_access_key: {
+        doc: 'secret access key',
+        format: String,
+        default: '',
+        env: 'AWS_S3_SECRET_ACCESS_KEY'
+      },
+      static_asset_url: {
+        doc: 'The s3 URL to fetch images and other static assets',
+        format: String,
+        default: 'http://localhost:8080',
+        env: 'AWS_S3_STATIC_ASSET_URL'
+      }
+    }
+  },
+
+  coin_payments: {
+    public_key: {
+      doc: 'Coin Payments public key',
+      format: String,
+      default: '',
+      env: 'COIN_PAYMENTS_PUBLIC_KEY'
+    },
+    secret: {
+      doc: 'coin payments secret key',
+      format: String,
+      default: '',
+      env: 'COIN_PAYMENTS_SECRET'
+    },
+    ipn_secret: {
+      doc: 'coin payments ipn secret key',
+      format: String,
+      default: '',
+      env: 'COIN_PAYMENTS_IPN_SECRET'
+    },
+    merchant_id: {
+      doc: 'coin payments merchant id',
+      format: String,
+      default: '',
+      env: 'COIN_PAYMENTS_MERCHANT_ID'
+    }
+  },
+
+  short_url: {
+    api_key: {
+      default: '',
+      env: 'SHORT_URL_API_KEY'
+    }
+  },
+
+  st8casino: {
+    baseHost: {
+      format: String,
+      default: '',
+      env: 'ST8_BASE_HOST'
+    },
+    st8OperatorCode: {
+      format: String,
+      default: '',
+      env: 'ST8_OPERATOR_CODE'
+    },
+    st8Site: {
+      format: String,
+      default: '',
+      env: 'ST8_SITE'
+    }
+  },
+
+  cryptopay: {
+    cryptopay_api_secret_key: {
+      format: String,
+      default: '',
+      env: 'CRYPTOPAY_API_SECRET_KEY'
+    },
+    cryptopay_api_key: {
+      format: String,
+      default: '',
+      env: 'CRYPTOPAY_API_KEY'
+    }
+  },
+
+  betterstack: {
+    betterstack_api_url: {
+      format: String,
+      default: '',
+      env: 'BETTERLIVE_API_URL'
+    },
+    betterstack_api_key: {
+      format: String,
+      default: '',
+      env: 'BETTERLIVE_API_KEY'
+    }
+  },
+
+  game_engine_request_validation_security_key: {
+    format: String,
+    default: 'game_engine_request_validation_security_key',
+    env: 'GAME_ENGINE_REQUEST_VALIDATION_SECURITY_KEY'
+  }
+
+})
+
+config.validate({ allowed: 'strict' })
+
+export default config
