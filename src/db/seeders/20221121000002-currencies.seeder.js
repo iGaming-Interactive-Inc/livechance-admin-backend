@@ -1,17 +1,16 @@
+
 'use strict'
 
 export default ({
   /**
-   *
-   *
    * @param {import('sequelize').QueryInterface} queryInterface
    */
   async up (queryInterface) {
     await queryInterface.bulkInsert('currencies', [
       {
         id: 1,
-        name: 'LiveChance Coin',
-        code: 'LC',
+        name: 'Sweep Coin', // Updated name here
+        code: 'SC',
         is_fiat: false,
         units: '{"cents":100}',
         network: '[]',
@@ -62,11 +61,22 @@ export default ({
         primary: false,
         created_at: new Date(),
         updated_at: new Date()
+      },
+      {
+        id: 6,
+        name: 'Gold Coin', // New entry similar to SweepCoin
+        code: 'GC',
+        is_fiat: false,
+        units: '{"cents":100}',
+        network: '[]',
+        primary: false, // Likely not primary
+        created_at: new Date(),
+        updated_at: new Date()
       }
     ])
   },
 
-  async down (queryInterface) {
+   async down (queryInterface) {
     await queryInterface.bulkDelete('currencies', null, {})
   }
 })

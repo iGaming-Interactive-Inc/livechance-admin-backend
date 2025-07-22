@@ -5,30 +5,29 @@ import { DEFAULT_GAME_ID } from '../../libs/constants'
 export default ({
   /**
    *
-   *
    * @param {import('sequelize').QueryInterface} queryInterface
    */
-  async up (queryInterface) {
+  async up(queryInterface) {
     await queryInterface.bulkInsert('game_settings', [
       {
         id: 1,
         game_id: DEFAULT_GAME_ID.CRASH,
         min_bet: JSON.stringify({
-          LC: 1,
+          SC: 1,
           USD: 1,
           BTC: 1,
           ETH: 1,
           USDT: 1
         }),
         max_bet: JSON.stringify({
-          LC: 20,
+          SC: 20,
           USD: 20,
           BTC: 20,
           ETH: 20,
           USDT: 20
         }),
         max_profit: JSON.stringify({
-          LC: 50,
+          SC: 50,
           USD: 50,
           BTC: 50,
           ETH: 50,
@@ -47,21 +46,21 @@ export default ({
         id: 2,
         game_id: DEFAULT_GAME_ID.DICE,
         min_bet: JSON.stringify({
-          LC: 1,
+          SC: 1,
           USD: 1,
           BTC: 1,
           ETH: 1,
           USDT: 1
         }),
         max_bet: JSON.stringify({
-          LC: 20,
+          SC: 20,
           USD: 20,
           BTC: 20,
           ETH: 20,
           USDT: 20
         }),
         max_profit: JSON.stringify({
-          LC: 50,
+          SC: 50,
           USD: 50,
           BTC: 50,
           ETH: 50,
@@ -80,21 +79,21 @@ export default ({
         id: 3,
         game_id: DEFAULT_GAME_ID.BLACKJACK,
         min_bet: JSON.stringify({
-          LC: 1,
+          SC: 1,
           USD: 1,
           BTC: 1,
           ETH: 1,
           USDT: 1
         }),
         max_bet: JSON.stringify({
-          LC: 20,
+          SC: 20,
           USD: 20,
           BTC: 20,
           ETH: 20,
           USDT: 20
         }),
         max_profit: JSON.stringify({
-          LC: 50,
+          SC: 50,
           USD: 50,
           BTC: 50,
           ETH: 50,
@@ -113,21 +112,21 @@ export default ({
         id: 4,
         game_id: DEFAULT_GAME_ID.ROULETTE,
         min_bet: JSON.stringify({
-          LC: 1,
+          SC: 1,
           USD: 1,
           BTC: 1,
           ETH: 1,
           USDT: 1
         }),
         max_bet: JSON.stringify({
-          LC: 20,
+          SC: 20,
           USD: 20,
           BTC: 20,
           ETH: 20,
           USDT: 20
         }),
         max_profit: JSON.stringify({
-          LC: 50,
+          SC: 50,
           USD: 50,
           BTC: 50,
           ETH: 50,
@@ -146,21 +145,21 @@ export default ({
         id: 5,
         game_id: DEFAULT_GAME_ID.ATOMIC_ROULETTE,
         min_bet: JSON.stringify({
-          LC: 1,
+          SC: 1,
           USD: 1,
           BTC: 1,
           ETH: 1,
           USDT: 1
         }),
         max_bet: JSON.stringify({
-          LC: 20,
+          SC: 20,
           USD: 20,
           BTC: 20,
           ETH: 20,
           USDT: 20
         }),
         max_profit: JSON.stringify({
-          LC: 50,
+          SC: 50,
           USD: 50,
           BTC: 50,
           ETH: 50,
@@ -179,7 +178,7 @@ export default ({
     ])
   },
 
-  async down (queryInterface) {
+  async down(queryInterface) {
     await queryInterface.bulkDelete('game_settings', null, {})
   }
 })
