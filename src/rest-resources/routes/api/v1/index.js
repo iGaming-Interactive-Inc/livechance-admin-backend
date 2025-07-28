@@ -29,6 +29,7 @@ import announcementRoutes from './announcement.routes'
 import balanceAdjustmentRoutes from './balanceAdjustment.routes'
 import providerRoutes from './provider.routes'
 import betterStackRoutes from './betterStack.route'
+import sweepPackageRoutes from './sweepPackage.routes'
 
 const v1Router = express.Router()
 
@@ -62,5 +63,6 @@ v1Router.use('/announcement', announcementRoutes)
 v1Router.use('/balance-adjustment', balanceAdjustmentRoutes)
 v1Router.use('/provider', providerRoutes)
 v1Router.use('/betterStack', betterStackRoutes)
+v1Router.use('/sweep-packages', sweepPackageRoutes)
 
 export default v1Router

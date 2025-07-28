@@ -1,7 +1,7 @@
 'use strict'
 
 export default ({
-  async up (queryInterface, DataTypes) {
+  async up(queryInterface, DataTypes) {
     await queryInterface.createTable('wallets', {
       id: {
         autoIncrement: true,
@@ -70,6 +70,11 @@ export default ({
         defaultValue: DataTypes.UUIDV4,
         allowNull: false,
         field: 'wallet_id'
+      },
+      scCoin: {
+        type: DataTypes.JSONB,
+        allowNull: true,
+        field: 'sc_coin'
       }
     }, { schema: 'public' })
 
@@ -80,7 +85,8 @@ export default ({
       name: 'index_wallets_on_owner_type_and_owner_id'
     })
   },
-  async down (queryInterface, DataTypes) {
+
+  async down(queryInterface, DataTypes) {
     await queryInterface.dropTable('wallets', { schema: 'public' })
   }
 })
