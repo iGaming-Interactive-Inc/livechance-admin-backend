@@ -15,23 +15,18 @@ export default ({
         min_bet: JSON.stringify({
           SC: 1,
           USD: 1,
-          BTC: 1,
-          ETH: 1,
-          USDT: 1
+          GC: 1,
+
         }),
         max_bet: JSON.stringify({
           SC: 20,
           USD: 20,
-          BTC: 20,
-          ETH: 20,
-          USDT: 20
+          GC: 20
         }),
         max_profit: JSON.stringify({
           SC: 50,
           USD: 50,
-          BTC: 50,
-          ETH: 50,
-          USDT: 50
+          GC: 50
         }),
         house_edge: 4,
         min_odds: 1,
@@ -48,23 +43,17 @@ export default ({
         min_bet: JSON.stringify({
           SC: 1,
           USD: 1,
-          BTC: 1,
-          ETH: 1,
-          USDT: 1
+          GC: 1
         }),
         max_bet: JSON.stringify({
           SC: 20,
           USD: 20,
-          BTC: 20,
-          ETH: 20,
-          USDT: 20
+          GC: 20
         }),
         max_profit: JSON.stringify({
           SC: 50,
           USD: 50,
-          BTC: 50,
-          ETH: 50,
-          USDT: 50
+          GC: 50
         }),
         house_edge: 4,
         min_odds: 0.00,
@@ -81,23 +70,17 @@ export default ({
         min_bet: JSON.stringify({
           SC: 1,
           USD: 1,
-          BTC: 1,
-          ETH: 1,
-          USDT: 1
+          GC: 1
         }),
         max_bet: JSON.stringify({
           SC: 20,
           USD: 20,
-          BTC: 20,
-          ETH: 20,
-          USDT: 20
+          GC: 20
         }),
         max_profit: JSON.stringify({
           SC: 50,
           USD: 50,
-          BTC: 50,
-          ETH: 50,
-          USDT: 50
+          GC: 50
         }),
         house_edge: 4,
         min_odds: 1,
@@ -114,23 +97,17 @@ export default ({
         min_bet: JSON.stringify({
           SC: 1,
           USD: 1,
-          BTC: 1,
-          ETH: 1,
-          USDT: 1
+          GC: 1
         }),
         max_bet: JSON.stringify({
           SC: 20,
           USD: 20,
-          BTC: 20,
-          ETH: 20,
-          USDT: 20
+          GC: 20
         }),
         max_profit: JSON.stringify({
           SC: 50,
           USD: 50,
-          BTC: 50,
-          ETH: 50,
-          USDT: 50
+          GC: 50
         }),
         house_edge: 4,
         min_odds: 1,
@@ -147,23 +124,17 @@ export default ({
         min_bet: JSON.stringify({
           SC: 1,
           USD: 1,
-          BTC: 1,
-          ETH: 1,
-          USDT: 1
+          GC: 1
         }),
         max_bet: JSON.stringify({
           SC: 20,
           USD: 20,
-          BTC: 20,
-          ETH: 20,
-          USDT: 20
+          GC: 20
         }),
         max_profit: JSON.stringify({
           SC: 50,
           USD: 50,
-          BTC: 50,
-          ETH: 50,
-          USDT: 50
+          GC: 50
         }),
         house_edge: 4,
         min_odds: 1,
