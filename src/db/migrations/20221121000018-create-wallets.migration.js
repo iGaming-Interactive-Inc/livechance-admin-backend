@@ -72,10 +72,20 @@ export default ({
         field: 'wallet_id'
       },
       scCoin: {
-        type: DataTypes.JSONB,
-        allowNull: true,
-        field: 'sc_coin'
-      }
+      type: DataTypes.JSONB,
+      allowNull: true,
+       defaultValue: {
+        psc: 0,
+        bsc: 0,
+        wsc: 0
+      },
+      field: 'sc_coin'
+    },
+    isSweeped: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+      field: 'is_sweeped'
+    }
     }, { schema: 'public' })
 
     await queryInterface.addIndex('wallets', ['currency_id'], {

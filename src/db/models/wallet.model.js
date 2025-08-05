@@ -56,7 +56,15 @@ export default (sequelize, DataTypes) => {
     scCoin: {
       type: DataTypes.JSONB,
       allowNull: true,
-      field: 'sc_coin'
+       defaultValue: {
+        psc: 0,
+        bsc: 0,
+        wsc: 0
+      }
+    },
+    isSweeped: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false
     }
   }, {
     sequelize,
