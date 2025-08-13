@@ -16,9 +16,20 @@ export default ({
         primary: true,
         created_at: new Date(),
         updated_at: new Date()
-      },
+      },      
       {
         id: 2,
+        name: 'Gold Coin',
+        code: 'GC',
+        is_fiat: false,
+        units: '{"cents":100}',
+        network: '[]',
+        primary: false,
+        created_at: new Date(),
+        updated_at: new Date()
+      },
+      {
+        id: 3,
         name: 'United States Dollar',
         code: 'USD',
         is_fiat: true,
@@ -28,23 +39,12 @@ export default ({
         created_at: new Date(),
         updated_at: new Date()
       },
-      {
-        id: 3,
-        name: 'Gold Coin',
-        code: 'GC',
-        is_fiat: false,
-        units: '{"cents":100}',
-        network: '[]',
-        primary: false,
-        created_at: new Date(),
-        updated_at: new Date()
-      }
     ])
   },
 
   async down(queryInterface) {
     await queryInterface.bulkDelete('currencies', {
-      code: ['SC', 'USD', 'GC']
+      code: ['SC', 'GC', 'USD']
     })
   }
 })
