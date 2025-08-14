@@ -1,9 +1,7 @@
 import config from '../../configs/app.config'
 import axios from 'axios'
-import CreateVegasProviderService from './createVegasProvider.service'
-import CreateCasinoCategoryService from '../casino/createCasinoCategory.service'
-import CreateVegasGameService from './createVegasGame.service'
 import ServiceBase from '../../libs/serviceBase'
+import { Op } from 'sequelize'
 
 /**
  * Vegas Software Game Import Service
@@ -19,8 +17,8 @@ export default class VegasGameImportService extends ServiceBase {
       totalGames: 0,
       newGames: 0,
       updatedGames: 0,
-      newProviders: 0,
       newCategories: 0,
+      uniqueProviders: 0,
       errors: []
     }
   }
@@ -28,6 +26,7 @@ export default class VegasGameImportService extends ServiceBase {
   async run () {
     try {
       console.log('Starting Vegas Software game import...')
+      
 
       // Step 1: Fetch games from Vegas Software API
       const games = await this.fetchGamesFromVegasSoftware()
@@ -35,23 +34,47 @@ export default class VegasGameImportService extends ServiceBase {
         return this.addError('NoGamesFoundError', 'No games found from Vegas Software API')
       }
 
+      //Step 2: Create Vegas Software aggregator
+      const vegasSoftwareAggregator = await this.createAggregator('Vegas Software')
+
+      //Step 3: Create providers
+      const providers = games.map(game => game.provider)
+      const uniqueProviders = [...new Set(providers)]
+      this.importStats.uniqueProviders = uniqueProviders.length
+      await this.createProvider(uniqueProviders, vegasSoftwareAggregator);
       this.importStats.totalGames = games.length
-      console.log(`Found ${games.length} games to import`)
+      console.log(`Found ${games.length} games to import and ${uniqueProviders.length} unique providers`)
+
+      //Step 4: Create categories
+      const categories = games.map(game => game.game_type)
+      const uniqueCategories = [...new Set(categories)]
+      await this.createCategory(uniqueCategories);
 
       // Step 2: Process each game
       for (const game of games) {
         try {
-          await this.processGame(game)
+          const checkGameExist = await this.context.sequelize.models.CasinoGame.findOne({
+            where: {
+              gameName: {[Op.eq]: game.game_name}
+            }
+          })
+          if (!checkGameExist) {
+            await this.createGame(game)
+          }
         } catch (error) {
           console.error(`Error processing game ${game.game_id}:`, error)
+          
           this.importStats.errors.push({
             gameId: game.game_id,
-            error: error.message
+            error: error.message,
+            fatal: false
           })
+          
+          continue
         }
       }
 
-      // Step 3: Return import results
+      
       return {
         successful: true,
         result: {
@@ -63,6 +86,65 @@ export default class VegasGameImportService extends ServiceBase {
       console.error('Error in Vegas Software game import:', error)
       return this.addError('ImportError', error.message)
     }
+  }
+
+  async createAggregator(name) {
+    const checkAggregatorExist = await this.context.sequelize.models.GameAggregator.findOne({
+      where: {
+        name: name
+      }
+    })
+    if (checkAggregatorExist) {
+      return checkAggregatorExist.toJSON()
+    } else {
+      const aggregatorId = await this.context.sequelize.models.GameAggregator.count() + 1
+      const createAggregator = await this.context.sequelize.models.GameAggregator.create({
+        id: aggregatorId,
+        name: name,
+        status: true
+      })
+      return createAggregator.toJSON()
+    }
+  }
+
+  async createProvider(providers, vegasSoftwareAggregator) {
+    for (const provider of providers) {
+      const checkProviderExist = await this.context.sequelize.models.GameProvider.findOne({
+        where: {
+          name: provider
+        }
+      })
+      if (!checkProviderExist) {
+        const createProvider = await this.context.sequelize.models.GameProvider.create({
+          name: provider,
+          code: provider,
+          status: true,
+          gameAggregatorId: vegasSoftwareAggregator.id
+        })
+        return createProvider.toJSON()
+      }
+    }
+  }
+
+  async createCategory(categories) {
+    for (const category of categories) {
+      const checkCategoryExist = await this.context.sequelize.models.GameCategory.findOne({
+        where: {
+          gameCategory: {[Op.eq]: category}
+        }
+      })
+      if (!checkCategoryExist) {
+        const categoryId = await this.context.sequelize.models.GameCategory.count() + 1
+        const createCategory = await this.context.sequelize.models.GameCategory.create({
+          id: categoryId,
+          gameCategory: category,
+          type: 'casino',
+          status: true,
+          isVisible: true,
+        })
+        return createCategory.toJSON()
+      }
+    } 
   }
 
   /**
@@ -111,114 +193,82 @@ export default class VegasGameImportService extends ServiceBase {
   /**
    * Process individual game import
    */
-  async processGame (game) {
+  async createGame (game) {
     try {
-      console.log(`Processing game: ${game.game_id} - ${game.game_name}`)
+      console.log(`Processing game: ${game.game_id} - ${game.game_name}`,game)
 
-      // Step 1: Create/Update Vegas Software provider
-      const providerInfo = {
-        name: 'Vegas Software',
-        code: 'vegassoftware',
-        type: 'aggregator',
-        status: 'active',
-        config: {
-          baseUrl: config.get('vegasSoftware.baseHost'),
-          apiKey: config.get('vegasSoftware.apiKey'),
-          siteId: config.get('vegasSoftware.siteId'),
-          gameLaunchBaseUrl: config.get('vegasSoftware.gameLaunchBaseUrl')
-        }
-      }
+        const gameId = await this.context.sequelize.models.CasinoGame.count() + 1
+        const providerId = await this.context.sequelize.models.GameProvider.findOne({
+          where: {
+            name: {[Op.eq]: game.provider}
+          },
+          attributes: ['id', 'gameAggregatorId']
 
-      const providerResult = await CreateVegasProviderService.execute(
-        { provider: providerInfo },
-        this.context
-      )
+        })
+        const categoryId = await this.context.sequelize.models.GameCategory.findOne({
+          where: {
+            gameCategory: {[Op.eq]: game.game_type}
+          },
+          attributes: ['id']
+        })
+        console.log(categoryId.id,"categoryId")
+        console.log(providerId.id,"providerId")
 
-      if (providerResult.successful) {
-        if (providerResult.result.isNew) {
-          this.importStats.newProviders++
-        }
-      } else {
-        throw new Error(`Failed to create provider: ${providerResult.errors?.[0]?.message}`)
-      }
-
-      // Step 2: Create/Update game category
-      const categoryInfo = {
-        name: game.category_name || 'Slots',
-        code: game.category_code || 'slots',
-        description: game.category_description || 'Slot games from Vegas Software',
-        status: 'active',
-        parentId: null,
-        sortOrder: 1
-      }
-
-      const categoryResult = await CreateCasinoCategoryService.execute(
-        { category: categoryInfo },
-        this.context
-      )
-
-      if (categoryResult.successful) {
-        if (categoryResult.result.isNew) {
-          this.importStats.newCategories++
-        }
-      } else {
-        throw new Error(`Failed to create category: ${categoryResult.errors?.[0]?.message}`)
-      }
-
-      // Step 3: Create/Update game
-      const gameData = {
-        gameId: game.game_id,
-        name: game.game_name,
-        description: game.game_description || '',
-        providerId: providerResult.result.provider.id,
-        categoryId: categoryResult.result.category.id,
-        status: 'active',
-        gameType: game.game_type || 'slots',
-        volatility: game.volatility || 'medium',
-        rtp: game.rtp || 96.0,
-        minBet: game.min_bet || 0.01,
-        maxBet: game.max_bet || 1000.0,
-        maxMultiplier: game.max_multiplier || 1000,
-        features: game.features || [],
-        thumbnails: game.thumbnails || [],
-        gameConfig: {
-          vegasSoftwareId: game.game_id,
-          launchUrl: game.launch_url || null,
-          demoUrl: game.demo_url || null,
-          mobileSupported: game.mobile_supported !== false,
-          desktopSupported: game.desktop_supported !== false,
-          languages: game.languages || ['en'],
-          currencies: game.currencies || ['USD'],
-          jurisdictions: game.jurisdictions || []
-        },
-        metadata: {
-          releaseDate: game.release_date || null,
-          lastUpdated: new Date(),
-          importSource: 'vegas_software',
-          importTimestamp: new Date()
-        }
-      }
-
-      const gameResult = await CreateVegasGameService.execute(
-        { game: gameData },
-        this.context
-      )
-
-      if (gameResult.successful) {
-        if (gameResult.result.isNew) {
-          this.importStats.newGames++
-          console.log(`✓ New game imported: ${game.game_name}`)
-        } else {
-          this.importStats.updatedGames++
-          console.log(`✓ Game updated: ${game.game_name}`)
-        }
-      } else {
-        throw new Error(`Failed to create game: ${gameResult.errors?.[0]?.message}`)
-      }
+        const createGame = await this.context.sequelize.models.CasinoGame.create({
+          id: gameId,
+          title: game.game_name,
+          image: game.image_url,
+          gameCategoryId: categoryId.id,
+          gameName: game.game_name,
+          gameCode: game.game_id.toString(),
+          hasDemo: game.modes.includes('Demo'),
+          providerId: providerId.id,
+          gameAggregatorId: providerId.gameAggregatorId,
+          status: true,
+          rtp: game.game_rtp,
+          volatility: this.mapVolatilityToNumber(game.game_volatility),
+          features:game.game_features,
+          themes:game.game_themes,
+          bonusTypes:game.game_bonus_types,
+          similarGamesCategory:game.game_tags,
+          })
+        return createGame.toJSON()
+      
     } catch (error) {
-      console.error(`Error processing game ${game.game_id}:`, error)
-      throw error
+      console.error('Error creating game:', error)
+      throw new Error(`Failed to create game: ${error.message}`)
     }
+
+  }
+
+  /**
+   * Extract error message from service result errors
+   * @param {object} errors - Service errors object
+   * @returns {string} - Formatted error message
+   */
+  extractErrorMessage (errors) {
+    if (!errors) return 'Unknown error'
+    
+    // Handle different error formats
+    if (Array.isArray(errors)) {
+      return errors.map(err => err.message || err).join(', ')
+    }
+    
+    if (typeof errors === 'object') {
+      const errorMessages = []
+      for (const [serviceName, serviceErrors] of Object.entries(errors)) {
+        if (Array.isArray(serviceErrors)) {
+          errorMessages.push(...serviceErrors)
+        } else if (typeof serviceErrors === 'string') {
+          errorMessages.push(serviceErrors)
+        } else if (typeof serviceErrors === 'object') {
+          errorMessages.push(...Object.values(serviceErrors))
+        }
+      }
+      return errorMessages.join(', ')
+    }
+    
+    return String(errors)
   }
 
   /**
@@ -236,9 +286,22 @@ export default class VegasGameImportService extends ServiceBase {
       totalGames: 0,
       newGames: 0,
       updatedGames: 0,
-      newProviders: 0,
       newCategories: 0,
       errors: []
     }
+  }
+  mapVolatilityToNumber(volatility) {
+    if (!volatility) return 1 // Default to medium
+    
+    const volatilityMap = {
+      'low': 1,
+      'medium': 2,
+      'high': 3,
+      'Low': 1,
+      'Medium': 2,
+      'High': 3
+    }
+    
+    return volatilityMap[volatility] || 1
   }
 }

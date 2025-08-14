@@ -1,6 +1,7 @@
 import VegasGameImportService from '../../services/vegasSoftware/vegasGameImport.service'
 import config from '../../configs/app.config'
 import { sendResponse } from '../../helpers/response.helpers'
+import VegasGetGamesService from '../../services/vegasSoftware/vegasGetGames.service'
 
 /**
  * Vegas Software Admin Controller
@@ -37,6 +38,26 @@ export default class VegasSoftwareAdminController {
     }
   }
 
+  /**
+   * Get Vegas Software games
+   */
+  static async getGames (req, res, next) {
+    try {
+      const { result, successful, errors } = await VegasGetGamesService.execute({}, req.context)
+      if (successful) {
+        res.status(200).json(result)
+      } else {
+        res.status(400).json({
+          error: true,
+          message: 'Game import failed',
+          details: errors
+        })
+      }
+    } catch (error) {
+      console.error('Error in Vegas Software game import:', error)
+      next(error)
+    }
+  }
   /**
    * Get Vegas Software integration status
    */

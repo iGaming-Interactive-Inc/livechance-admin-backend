@@ -3,6 +3,7 @@ import contextMiddleware from '../../../middlewares/context.middleware'
 import requestValidationMiddleware from '../../../middlewares/requestValidation.middleware'
 import responseValidationMiddleware from '../../../middlewares/responseValidation.middleware'
 import VegasSoftwareAdminController from '../../../controllers/vegasSoftwareAdmin.controller'
+import authenticationMiddleWare from '../../../middlewares/authentication.middleware'
 
 const vegasSoftwareAdminRoutes = express.Router()
 
@@ -18,7 +19,8 @@ const vegasSoftwareAdminRoutes = express.Router()
 vegasSoftwareAdminRoutes
   .route('/health')
   .get(
-    contextMiddleware(true),
+    contextMiddleware(),
+    authenticationMiddleWare,
     VegasSoftwareAdminController.healthCheck
   )
 
@@ -26,7 +28,8 @@ vegasSoftwareAdminRoutes
 vegasSoftwareAdminRoutes
   .route('/status')
   .get(
-    contextMiddleware(true),
+    contextMiddleware(),
+    authenticationMiddleWare,
     VegasSoftwareAdminController.getStatus
   )
 
@@ -34,7 +37,8 @@ vegasSoftwareAdminRoutes
 vegasSoftwareAdminRoutes
   .route('/test-connection')
   .get(
-    contextMiddleware(true),
+    contextMiddleware(),
+    authenticationMiddleWare,
     VegasSoftwareAdminController.testConnection
   )
 
@@ -42,7 +46,8 @@ vegasSoftwareAdminRoutes
 vegasSoftwareAdminRoutes
   .route('/configuration')
   .get(
-    contextMiddleware(true),
+    contextMiddleware(),
+    authenticationMiddleWare,
     VegasSoftwareAdminController.getConfiguration
   )
 
@@ -52,8 +57,18 @@ vegasSoftwareAdminRoutes
   .post(
     contextMiddleware(true),
     requestValidationMiddleware(),
+    authenticationMiddleWare,
     VegasSoftwareAdminController.importGames,
     responseValidationMiddleware()
+  )
+
+// Get Vegas Software games
+vegasSoftwareAdminRoutes
+  .route('/get-games')
+  .get(
+    contextMiddleware(),
+    authenticationMiddleWare,
+    VegasSoftwareAdminController.getGames
   )
 
 export default vegasSoftwareAdminRoutes

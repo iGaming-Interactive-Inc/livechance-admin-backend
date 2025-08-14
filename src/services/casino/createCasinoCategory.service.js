@@ -4,6 +4,7 @@ import ajv from '../../libs/ajv'
 import ServiceBase from '../../libs/serviceBase'
 import config from '../../configs/app.config'
 import { s3FetchAndDelete, s3FileUpload } from '../../utils/s3.utils'
+import { Op } from 'sequelize'
 
 const schema = {
   type: 'object',
@@ -39,22 +40,32 @@ export default class CreateCasinoCategoryService extends ServiceBase {
     } = this.context
 
     const { imageFile, gameCategory, status, isVisible, type } = this.args
-    const categoryObj = {
-      gameCategory,
-      status,
-      isVisible,
-      type
-    }
 
+    
     let imageUrl
     const bucketName = config.get('aws.s3.bucket_name')
-
+    
     try {
       const checkCategoryExist = await GameCategoryModel.findOne({
-        where: { gameCategory },
+        where: { gameCategory: { [Op.eq]: gameCategory } },
         transaction: sequelizeTransaction
       })
-      if (checkCategoryExist) return this.addError('CategoryAlreadyExist')
+      console.log(checkCategoryExist,"checkCategoryExist")
+      if (checkCategoryExist) {
+        return {
+          message: 'Category Already Exist',
+          category: checkCategoryExist.dataValues
+        }
+      }
+      const count = await GameCategoryModel.count()
+      const categoryObj = {
+        id:count + 1,
+        gameCategory,
+        status:status === 'active' ? true : false,
+        isVisible,
+        sortOrder: count + 1,
+        type
+      }
 
       if (imageFile) {
         let storedImagePath = {}
@@ -88,10 +99,11 @@ export default class CreateCasinoCategoryService extends ServiceBase {
 
       return {
         message: 'Category Created Successfully',
-        category: newCategory.toJSON()
+        category: newCategory.dataValues
       }
     } catch (e) {
-      return this.addError('SomethingWentWrongErrorType', 'Something Went Wrong')
+      console.error('Error in CreateCasinoCategoryService:', e)
+      this.addError('SomethingWentWrongErrorType', 'Something Went Wrong')
     }
   }
 }
