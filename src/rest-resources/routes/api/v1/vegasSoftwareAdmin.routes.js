@@ -15,14 +15,7 @@ const vegasSoftwareAdminRoutes = express.Router()
  * management.
  */
 
-// Health check endpoint
-vegasSoftwareAdminRoutes
-  .route('/health')
-  .get(
-    contextMiddleware(),
-    authenticationMiddleWare,
-    VegasSoftwareAdminController.healthCheck
-  )
+
 
 // Get integration status
 vegasSoftwareAdminRoutes
@@ -30,7 +23,9 @@ vegasSoftwareAdminRoutes
   .get(
     contextMiddleware(),
     authenticationMiddleWare,
-    VegasSoftwareAdminController.getStatus
+    requestValidationMiddleware(),
+    VegasSoftwareAdminController.getStatus,
+    responseValidationMiddleware()
   )
 
 // Test API connection
@@ -39,7 +34,9 @@ vegasSoftwareAdminRoutes
   .get(
     contextMiddleware(),
     authenticationMiddleWare,
-    VegasSoftwareAdminController.testConnection
+    requestValidationMiddleware(),
+    VegasSoftwareAdminController.testConnection,
+    responseValidationMiddleware()
   )
 
 // Get configuration (masked sensitive data)
@@ -48,7 +45,9 @@ vegasSoftwareAdminRoutes
   .get(
     contextMiddleware(),
     authenticationMiddleWare,
-    VegasSoftwareAdminController.getConfiguration
+    requestValidationMiddleware(),
+    VegasSoftwareAdminController.getConfiguration,
+    responseValidationMiddleware()
   )
 
 // Import games from Vegas Software
@@ -56,8 +55,8 @@ vegasSoftwareAdminRoutes
   .route('/import-games')
   .post(
     contextMiddleware(true),
-    requestValidationMiddleware(),
     authenticationMiddleWare,
+    requestValidationMiddleware(),
     VegasSoftwareAdminController.importGames,
     responseValidationMiddleware()
   )
@@ -67,8 +66,21 @@ vegasSoftwareAdminRoutes
   .route('/get-games')
   .get(
     contextMiddleware(),
-    authenticationMiddleWare,
-    VegasSoftwareAdminController.getGames
+    authenticationMiddleWare, 
+    requestValidationMiddleware(),
+    VegasSoftwareAdminController.getGames,
+    responseValidationMiddleware()
   )
 
-export default vegasSoftwareAdminRoutes
+  //list-casino-games
+  vegasSoftwareAdminRoutes
+  .route('/list-casino-games')
+  .get(
+    contextMiddleware(),
+    authenticationMiddleWare,
+    requestValidationMiddleware(),
+    VegasSoftwareAdminController.listCasinoGames,
+    responseValidationMiddleware()
+  )
+
+  export default vegasSoftwareAdminRoutes

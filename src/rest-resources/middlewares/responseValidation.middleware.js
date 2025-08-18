@@ -49,7 +49,6 @@ import ajv from '../../libs/ajv'
  */
 export default function responseValidationMiddleware ({ responseSchema = {} } = {}) {
   const compiledResponseSchema = {}
-
   if (responseSchema) {
     const httpCodes = Object.keys(responseSchema)
     for (const code of httpCodes) {
