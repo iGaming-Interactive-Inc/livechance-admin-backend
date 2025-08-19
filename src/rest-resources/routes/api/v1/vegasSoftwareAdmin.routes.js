@@ -81,4 +81,15 @@ vegasSoftwareAdminRoutes
     responseValidationMiddleware()
   )
 
+// update-casino-game
+vegasSoftwareAdminRoutes
+  .route('/update-casino-game')
+  .post(
+    contextMiddleware(),
+    authenticationMiddleWare,
+    requestValidationMiddleware(),
+    VegasSoftwareAdminController.updateCasinoGameStatus,
+    responseValidationMiddleware()
+  )
+
 export default vegasSoftwareAdminRoutes

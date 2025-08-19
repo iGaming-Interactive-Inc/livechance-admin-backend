@@ -5,6 +5,7 @@ import VegasGetGamesService from '../../services/vegasSoftware/vegasGetGames.ser
 import ListCasinoGamesService from '../../services/vegasSoftware/getAllCasinoGames.service'
 import GetStatusService from '../../services/vegasSoftware/getStatus.service'
 import TestConnectionService from '../../services/vegasSoftware/testConnection.service'
+import UpdateCasinoGameStatusService from '../../services/vegasSoftware/updateCasinoGameStatus.service'
 /**
  * Vegas Software Admin Controller
  *
@@ -17,16 +18,14 @@ export default class VegasSoftwareAdminController {
    */
   static async importGames (req, res, next) {
     try {
-
       const { result, successful, errors } = await VegasGameImportService.execute({}, req.context)
-      sendResponse({ req, res, next }, {result,successful,serviceErrors: errors})
-      
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
     } catch (error) {
       next(error)
     }
   }
 
-    /**
+  /**
     * Controller method to handle the request for /list-casino-games path
     *
     * @static
@@ -35,14 +34,14 @@ export default class VegasSoftwareAdminController {
     * @param {function} next - function to execute next middleware
     * @memberof St8CasinoController
     */
-    static async listCasinoGames (req, res, next) {
-      try {
-        const { result, successful, errors } = await ListCasinoGamesService.execute(req.query, req.context)
-        sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
-      } catch (error) {
-        next(error)
-      }
+  static async listCasinoGames (req, res, next) {
+    try {
+      const { result, successful, errors } = await ListCasinoGamesService.execute(req.query, req.context)
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
     }
+  }
 
   /**
    * Get Vegas Software games
@@ -56,6 +55,7 @@ export default class VegasSoftwareAdminController {
       next(error)
     }
   }
+
   /**
    * Get Vegas Software integration status
    */
@@ -67,8 +67,6 @@ export default class VegasSoftwareAdminController {
       next(error)
     }
   }
-
-
 
   /**
    * Test Vegas Software API connection
@@ -104,5 +102,12 @@ export default class VegasSoftwareAdminController {
     }
   }
 
-  
+  static async updateCasinoGameStatus (req, res, next) {
+    try {
+      const { result, successful, errors } = await UpdateCasinoGameStatusService.execute(req.body, req.context)
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
+    }
+  }
 }
