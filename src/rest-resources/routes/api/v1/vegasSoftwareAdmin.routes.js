@@ -15,8 +15,6 @@ const vegasSoftwareAdminRoutes = express.Router()
  * management.
  */
 
-
-
 // Get integration status
 vegasSoftwareAdminRoutes
   .route('/status')
@@ -63,17 +61,17 @@ vegasSoftwareAdminRoutes
 
 // Get Vegas Software games
 vegasSoftwareAdminRoutes
-  .route('/get-games')
+  .route('/get-casino-games')
   .get(
     contextMiddleware(),
-    authenticationMiddleWare, 
+    authenticationMiddleWare,
     requestValidationMiddleware(),
     VegasSoftwareAdminController.getGames,
     responseValidationMiddleware()
   )
 
-  //list-casino-games
-  vegasSoftwareAdminRoutes
+// list-casino-games
+vegasSoftwareAdminRoutes
   .route('/list-casino-games')
   .get(
     contextMiddleware(),
@@ -83,4 +81,4 @@ vegasSoftwareAdminRoutes
     responseValidationMiddleware()
   )
 
-  export default vegasSoftwareAdminRoutes
+export default vegasSoftwareAdminRoutes
