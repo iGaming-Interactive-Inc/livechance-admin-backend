@@ -5,6 +5,7 @@ import VegasGetGamesService from '../../services/vegasSoftware/vegasGetGames.ser
 import ListCasinoGamesService from '../../services/vegasSoftware/getAllCasinoGames.service'
 import GetStatusService from '../../services/vegasSoftware/getStatus.service'
 import TestConnectionService from '../../services/vegasSoftware/testConnection.service'
+  import GetAllCasinoGameTransaction from '../../services/vegasSoftware/getAllCasinoGameTransaction.service'
 /**
  * Vegas Software Admin Controller
  *
@@ -104,5 +105,21 @@ export default class VegasSoftwareAdminController {
     }
   }
 
-  
+  /**
+    * Controller method to handle the request for /update-casino-game-status path
+    *
+    * @static
+    * @param {object} req - object contains all the request params sent from the client
+    * @param {object} res - object contains all the response params sent to the client
+    * @param {function} next - function to execute next middleware
+    * @memberof St8CasinoController
+    */
+    static async getAllCasinoTransaction (req, res, next) {
+      try {
+        const { result, successful, errors } = await GetAllCasinoGameTransaction.execute(req.query, req.context)
+        sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+      } catch (error) {
+        next(error)
+      }
+    }  
 }

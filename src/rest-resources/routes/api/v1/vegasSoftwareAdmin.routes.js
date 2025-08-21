@@ -81,4 +81,14 @@ vegasSoftwareAdminRoutes
     responseValidationMiddleware()
   )
 
+vegasSoftwareAdminRoutes
+  .route('/casino-transactions')
+  .get(
+    contextMiddleware(),
+    authenticationMiddleWare,
+    requestValidationMiddleware(),
+    VegasSoftwareAdminController.getAllCasinoTransaction,
+    responseValidationMiddleware()
+  )
+
 export default vegasSoftwareAdminRoutes
