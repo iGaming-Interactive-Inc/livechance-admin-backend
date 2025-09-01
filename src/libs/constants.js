@@ -40,8 +40,8 @@ export const TRANSACTION_TYPES = {
   MANUAL_WITHDRAW: 'manual_withdraw',
   CREDIT_USER_BET_ON_HOST_BOARD: 'credit_user_bet_on_host_board',
   DEPOSIT_MONEY_TO_WALLET: 'deposit_money_to_wallet',
-  SETTLE_TIP_MONEY: 'tip_settlement'
-
+  SETTLE_TIP_MONEY: 'tip_settlement',
+  ENTRY_FEE: 'entry_fee'
 }
 
 export const BONUS_STATUS = {

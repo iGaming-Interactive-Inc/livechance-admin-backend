@@ -49,6 +49,10 @@ export default (sequelize, DataTypes) => {
       type: DataTypes.STRING,
       allowNull: true
     },
+    costToEnter: {
+      type: DataTypes.DOUBLE,
+      allowNull: true
+    },
     streamImageUrl: {
       type: DataTypes.STRING,
       allowNull: true
