@@ -343,6 +343,39 @@ hostRoutes
     HostController.listVideo,
     responseValidationMiddleware()
   )
+// This will be responsible to add video to Live Streaming directory
+hostRoutes
+  .route('/add-video-to-directory')
+  .post(
+    contextMiddleware(true),
+    authenticationMiddleWare,
+    upload.any(),
+    requestValidationMiddleware(),
+    HostController.addVideoToDirectory,
+    responseValidationMiddleware()
+  )
+
+// This will be responsible to add video to Live Streaming directory
+hostRoutes
+  .route('/list-video-from-directory')
+  .get(
+    contextMiddleware(true),
+    authenticationMiddleWare,
+    requestValidationMiddleware(),
+    HostController.listVideoFromDirectory,
+    responseValidationMiddleware()
+  )
+
+// This will be responsible to delete video from Live Streaming directory
+hostRoutes
+  .route('/delete-video-from-directory')
+  .delete(
+    contextMiddleware(true),
+    authenticationMiddleWare,
+    requestValidationMiddleware(),
+    HostController.deleteVideoFromDirectory,
+    responseValidationMiddleware()
+  )
 
 hostRoutes
   .route('/stream')

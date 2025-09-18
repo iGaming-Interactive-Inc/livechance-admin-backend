@@ -225,6 +225,12 @@ const config = convict({
         format: String,
         default: 'http://localhost:8080',
         env: 'AWS_S3_STATIC_ASSET_URL'
+      },
+      cloud_front_url: {
+        doc: 'Cloud front URL',
+        format: String,
+        default: '',
+        env: 'CLOUD_FRONT_URL'
       }
     }
   },

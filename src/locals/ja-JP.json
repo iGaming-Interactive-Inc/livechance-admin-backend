@@ -47,5 +47,6 @@
 	"HostNotFoundErrorType": "HostNotFoundErrorType",
 	"Host not found.": "Host not found.",
 	"HostTipSettleErrorType": "HostTipSettleErrorType",
-	"host has no tip amount to settle": "host has no tip amount to settle"
+	"host has no tip amount to settle": "host has no tip amount to settle",
+	"UriParameterError": "UriParameterError"
 }

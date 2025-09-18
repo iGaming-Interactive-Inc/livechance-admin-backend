@@ -16,6 +16,9 @@ import StartStreamService from '../../services/host/startStream.service'
 import UpdateHostDetailsService from '../../services/host/updateHostDetails.service'
 import UploadVideoToS3Service from '../../services/host/uploadVideoToS3.service'
 import GetOnlineHostService from '../../services/host/getOnlineHost.service'
+import AddVideoToDirectoryService from '../../services/host/addVideoToDirectory.service'
+import ListVideoFromDirectoryService from '../../services/host/listVideoFromDirectory.service'
+import DeleteVideoFromDirectoryService from '../../services/host/deleteVideoFromDirectory.service'
 export default class HostController {
   static async createHost (req, res, next) {
     try {
@@ -164,6 +167,33 @@ export default class HostController {
   static async SettleHostTipTransaction (req, res, next) {
     try {
       const { result, successful, errors } = await SettleTipToWalletService.execute(req.query, req.context)
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  static async addVideoToDirectory (req, res, next) {
+    try {
+      const { result, successful, errors } = await AddVideoToDirectoryService.execute({ ...req.body, videoFile: req.files?.[0] }, req.context)
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  static async listVideoFromDirectory (req, res, next) {
+    try {
+      const { result, successful, errors } = await ListVideoFromDirectoryService.execute(req.query, req.context)
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  static async deleteVideoFromDirectory (req, res, next) {
+    try {
+      const { result, successful, errors } = await DeleteVideoFromDirectoryService.execute(req.body, req.context)
       sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
     } catch (error) {
       next(error)
