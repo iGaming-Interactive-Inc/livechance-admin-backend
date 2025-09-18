@@ -2,6 +2,7 @@ import { minus } from 'number-precision'
 import ajv from '../../libs/ajv'
 import ServiceBase from '../../libs/serviceBase'
 // import WalletEmitter
+import moment from 'moment'
 import {
   // PAYMENT_GATEWAY,
   PAYMENT_METHODS,
@@ -9,16 +10,16 @@ import {
   TRANSACTION_TYPES,
   USER_TYPES
 } from '../../libs/constants'
-import moment from 'moment'
 
 const schema = {
   type: 'object',
   properties: {
     userId: { type: 'string' },
     amount: { type: 'string' },
-    reason: { type: 'string' }
+    reason: { type: 'string' },
+    currencyId: { type: 'string' }
   },
-  required: ['amount', 'userId', 'reason']
+  required: ['amount', 'userId', 'reason', 'currencyId']
 }
 
 const constraints = ajv.compile(schema)
@@ -40,50 +41,53 @@ export default class CreateDebitBalanceAdjustmentService extends ServiceBase {
     const {
       amount,
       userId,
-      reason
+      reason,
+      currencyId
     } = this.args
 
     const {
       dbModels: {
         Wallet: WalletModel,
         PaymentTransaction: PaymentTransactionModel,
-        Currency: CurrencyModel,
-        User: UserModel
+        Currency: CurrencyModel
+        // User: UserModel
       },
       sequelizeTransaction
     } = this.context
 
-    const user = await UserModel.findOne({
-      where: {
-        id: userId
-      },
-      include:
-            [{
-              model: WalletModel,
-              required: false,
-              as: 'wallets',
-              include: [
-                {
-                  model: CurrencyModel,
-                  required: false,
-                  as: 'currency'
-                }
-              ]
-            }],
-      transaction: sequelizeTransaction
-    })
+    // const user = await UserModel.findOne({
+    //   where: {
+    //     id: userId
+    //   },
+    //   include:
+    //         [{
+    //           model: WalletModel,
+    //           required: false,
+    //           as: 'wallets',
+    //           include: [
+    //             {
+    //               model: CurrencyModel,
+    //               required: false,
+    //               as: 'currency'
+    //             }
+    //           ]
+    //         }],
+    //   transaction: sequelizeTransaction
+    // })
 
-    const userWallet = user.wallets?.length ? user.wallets.filter(item => item.primary === true)[0] : null
+    // const userWallet = user.wallets?.length ? user.wallets.filter(item => item.primary === true)[0] : null
 
     const primaryCurrency = await CurrencyModel.findOne({
-      where: { primary: true }
+      where: { id: Number(currencyId) }
     })
+    console.log('✌️primaryCurrency --->', primaryCurrency)
 
     const primaryCurrencyWallet = await WalletModel.findOne({
-      where: { ownerId: userId, primary: true },
+      where: { ownerId: userId, currencyId: Number(currencyId) },
       lock: { level: sequelizeTransaction.LOCK.UPDATE, of: WalletModel },
       transaction: sequelizeTransaction
     })
+    console.log('✌️primaryCurrencyWallet --->', primaryCurrencyWallet)
 
     const transactionObj = {
       actioneeType: USER_TYPES.ADMIN,

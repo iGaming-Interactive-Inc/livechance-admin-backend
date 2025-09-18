@@ -16,9 +16,10 @@ const schema = {
   properties: {
     userId: { type: 'string' },
     amount: { type: 'string' },
-    reason: { type: 'string' }
+    reason: { type: 'string' },
+    currencyId: { type: 'string' }
   },
-  required: ['amount', 'userId', 'reason']
+  required: ['amount', 'userId', 'reason', 'currencyId']
 }
 
 const constraints = ajv.compile(schema)
@@ -40,7 +41,8 @@ export default class CreateCreditBalanceAdjustmentService extends ServiceBase {
     const {
       amount,
       userId,
-      reason
+      reason,
+      currencyId
     } = this.args
 
     const {
@@ -76,11 +78,11 @@ export default class CreateCreditBalanceAdjustmentService extends ServiceBase {
     // const primaryCurrencyWallet = user.wallets?.length ? user.wallets.filter(item => item.primary === true)[0] : null
 
     const primaryCurrency = await CurrencyModel.findOne({
-      where: { primary: true }
+      where: { id: Number(currencyId) }
     })
 
     const primaryCurrencyWallet = await WalletModel.findOne({
-      where: { ownerId: userId, primary: true },
+      where: { ownerId: userId, currencyId: Number(currencyId) },
       lock: { level: sequelizeTransaction.LOCK.UPDATE, of: WalletModel },
       transaction: sequelizeTransaction
     })
