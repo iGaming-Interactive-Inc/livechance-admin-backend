@@ -26,36 +26,36 @@ export default class VegasGameImportService extends ServiceBase {
   async run () {
     try {
       console.log('Starting Vegas Software game import...')
-      
 
       // Step 1: Fetch games from Vegas Software API
       const games = await this.fetchGamesFromVegasSoftware()
+
       if (!games || games.length === 0) {
         return this.addError('NoGamesFoundError', 'No games found from Vegas Software API')
       }
 
-      //Step 2: Create Vegas Software aggregator
+      // Step 2: Create Vegas Software aggregator
       const vegasSoftwareAggregator = await this.createAggregator('Vegas Software')
 
-      //Step 3: Create providers
+      // Step 3: Create providers
       const providers = games.map(game => game.provider)
       const uniqueProviders = [...new Set(providers)]
       this.importStats.uniqueProviders = uniqueProviders.length
-      await this.createProvider(uniqueProviders, vegasSoftwareAggregator);
+      await this.createProvider(uniqueProviders, vegasSoftwareAggregator)
       this.importStats.totalGames = games.length
       console.log(`Found ${games.length} games to import and ${uniqueProviders.length} unique providers`)
 
-      //Step 4: Create categories
+      // Step 4: Create categories
       const categories = games.map(game => game.game_type)
       const uniqueCategories = [...new Set(categories)]
-      await this.createCategory(uniqueCategories);
+      await this.createCategory(uniqueCategories)
 
       // Step 2: Process each game
       for (const game of games) {
         try {
           const checkGameExist = await this.context.sequelize.models.CasinoGame.findOne({
             where: {
-              gameName: {[Op.eq]: game.game_name}
+              gameCode: game.game_id.toString()
             }
           })
           if (!checkGameExist) {
@@ -63,18 +63,15 @@ export default class VegasGameImportService extends ServiceBase {
           }
         } catch (error) {
           console.error(`Error processing game ${game.game_id}:`, error)
-          
+
           this.importStats.errors.push({
             gameId: game.game_id,
             error: error.message,
             fatal: false
           })
-          
-          continue
         }
       }
 
-      
       return {
         successful: true,
         result: {
@@ -88,7 +85,7 @@ export default class VegasGameImportService extends ServiceBase {
     }
   }
 
-  async createAggregator(name) {
+  async createAggregator (name) {
     const checkAggregatorExist = await this.context.sequelize.models.GameAggregator.findOne({
       where: {
         name: name
@@ -107,7 +104,7 @@ export default class VegasGameImportService extends ServiceBase {
     }
   }
 
-  async createProvider(providers, vegasSoftwareAggregator) {
+  async createProvider (providers, vegasSoftwareAggregator) {
     for (const provider of providers) {
       const checkProviderExist = await this.context.sequelize.models.GameProvider.findOne({
         where: {
@@ -126,11 +123,11 @@ export default class VegasGameImportService extends ServiceBase {
     }
   }
 
-  async createCategory(categories) {
+  async createCategory (categories) {
     for (const category of categories) {
       const checkCategoryExist = await this.context.sequelize.models.GameCategory.findOne({
         where: {
-          gameCategory: {[Op.eq]: category}
+          gameCategory: { [Op.eq]: category }
         }
       })
       if (!checkCategoryExist) {
@@ -140,11 +137,11 @@ export default class VegasGameImportService extends ServiceBase {
           gameCategory: category,
           type: 'casino',
           status: true,
-          isVisible: true,
+          isVisible: true
         })
         return createCategory.toJSON()
       }
-    } 
+    }
   }
 
   /**
@@ -195,50 +192,48 @@ export default class VegasGameImportService extends ServiceBase {
    */
   async createGame (game) {
     try {
-      console.log(`Processing game: ${game.game_id} - ${game.game_name}`,game)
+      // console.log(`Processing game: ${game.game_id} - ${game.game_name}`,game)
 
-        const gameId = await this.context.sequelize.models.CasinoGame.count() + 1
-        const providerId = await this.context.sequelize.models.GameProvider.findOne({
-          where: {
-            name: {[Op.eq]: game.provider}
-          },
-          attributes: ['id', 'gameAggregatorId']
+      const gameId = await this.context.sequelize.models.CasinoGame.count() + 1
+      const providerId = await this.context.sequelize.models.GameProvider.findOne({
+        where: {
+          name: { [Op.eq]: game.provider }
+        },
+        attributes: ['id', 'gameAggregatorId']
 
-        })
-        const categoryId = await this.context.sequelize.models.GameCategory.findOne({
-          where: {
-            gameCategory: {[Op.eq]: game.game_type}
-          },
-          attributes: ['id']
-        })
-        console.log(categoryId.id,"categoryId")
-        console.log(providerId.id,"providerId")
+      })
+      const categoryId = await this.context.sequelize.models.GameCategory.findOne({
+        where: {
+          gameCategory: { [Op.eq]: game.game_type }
+        },
+        attributes: ['id']
+      })
+      // console.log(categoryId,"categoryId")
+      // console.log(providerId,"providerId")
 
-        const createGame = await this.context.sequelize.models.CasinoGame.create({
-          id: gameId,
-          title: game.game_name,
-          image: game.image_url,
-          gameCategoryId: categoryId.id,
-          gameName: game.game_name,
-          gameCode: game.game_id.toString(),
-          hasDemo: game.modes.includes('Demo'),
-          providerId: providerId.id,
-          gameAggregatorId: providerId.gameAggregatorId,
-          status: true,
-          rtp: game.game_rtp,
-          volatility: this.mapVolatilityToNumber(game.game_volatility),
-          features:game.game_features,
-          themes:game.game_themes,
-          bonusTypes:game.game_bonus_types,
-          similarGamesCategory:game.game_tags,
-          })
-        return createGame.toJSON()
-      
+      const createdGame = await this.context.sequelize.models.CasinoGame.create({
+        id: gameId,
+        title: game.game_name,
+        image: game.image_url,
+        gameCategoryId: categoryId.id,
+        gameName: game.game_name,
+        gameCode: game.game_id.toString(),
+        hasDemo: game.modes.includes('Demo'),
+        providerId: providerId.id,
+        gameAggregatorId: providerId.gameAggregatorId,
+        status: true,
+        rtp: game.game_rtp,
+        volatility: this.mapVolatilityToNumber(game.game_volatility),
+        features: game.game_features,
+        themes: game.game_themes,
+        bonusTypes: game.game_bonus_types,
+        similarGamesCategory: game.game_tags
+      })
+      return createdGame.toJSON()
     } catch (error) {
       console.error('Error creating game:', error)
       throw new Error(`Failed to create game: ${error.message}`)
     }
-
   }
 
   /**
@@ -248,15 +243,15 @@ export default class VegasGameImportService extends ServiceBase {
    */
   extractErrorMessage (errors) {
     if (!errors) return 'Unknown error'
-    
+
     // Handle different error formats
     if (Array.isArray(errors)) {
       return errors.map(err => err.message || err).join(', ')
     }
-    
+
     if (typeof errors === 'object') {
       const errorMessages = []
-      for (const [serviceName, serviceErrors] of Object.entries(errors)) {
+      for (const [serviceErrors] of Object.entries(errors)) {
         if (Array.isArray(serviceErrors)) {
           errorMessages.push(...serviceErrors)
         } else if (typeof serviceErrors === 'string') {
@@ -267,7 +262,7 @@ export default class VegasGameImportService extends ServiceBase {
       }
       return errorMessages.join(', ')
     }
-    
+
     return String(errors)
   }
 
@@ -290,18 +285,19 @@ export default class VegasGameImportService extends ServiceBase {
       errors: []
     }
   }
-  mapVolatilityToNumber(volatility) {
+
+  mapVolatilityToNumber (volatility) {
     if (!volatility) return 1 // Default to medium
-    
+
     const volatilityMap = {
-      'low': 1,
-      'medium': 2,
-      'high': 3,
-      'Low': 1,
-      'Medium': 2,
-      'High': 3
+      low: 1,
+      medium: 2,
+      high: 3,
+      Low: 1,
+      Medium: 2,
+      High: 3
     }
-    
+
     return volatilityMap[volatility] || 1
   }
 }
