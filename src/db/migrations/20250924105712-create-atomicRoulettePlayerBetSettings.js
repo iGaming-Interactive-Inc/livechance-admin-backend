@@ -5,34 +5,29 @@ export default {
     await queryInterface.createTable('atomic_roulette_player_bet_settings', {
       id: {
         type: DataTypes.BIGINT,
-        allowNull: false,
         autoIncrement: true,
-        primaryKey: true
-      },
-      bet_id: {
-        type: DataTypes.STRING,
-        allowNull: false,
-        field: 'bet_id'
+        primaryKey: true,
+        allowNull: false
       },
       userId: {
-        type: DataTypes.STRING,
-        allowNull: true,
+        type: DataTypes.BIGINT,
+        allowNull: false,
         field: 'user_id'
       },
-      max_spins: {
-        type: DataTypes.INTEGER,
+      maxSpins: {
+        type: DataTypes.JSONB,
         allowNull: true,
         field: 'max_spins'
       },
-      default_bet: {
-        type: DataTypes.STRING,
+      defaultBet: {
+        type: DataTypes.JSONB,
         allowNull: true,
         field: 'default_bet'
       },
-      default_amount: {
-        type: DataTypes.DECIMAL(20, 8),
+      defaultAmount: {
+        type: DataTypes.JSONB,
         allowNull: true,
-        field: 'default_bet_amount'
+        field: 'default_amount'
       },
       createdAt: {
         type: DataTypes.DATE,
@@ -44,7 +39,9 @@ export default {
         allowNull: false,
         field: 'updated_at'
       }
-    }, { schema: 'public' })
+    }, {
+      schema: 'public'
+    })
   },
 
   async down (queryInterface, DataTypes) {
