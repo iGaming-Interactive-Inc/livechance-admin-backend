@@ -7,7 +7,7 @@ export default (sequelize, DataTypes) => {
       allowNull: false,
       primaryKey: true
     },
-     betId: {
+    betId: {
       type: DataTypes.STRING,
       allowNull: true
     },
@@ -31,7 +31,7 @@ export default (sequelize, DataTypes) => {
       type: DataTypes.INTEGER,
       allowNull: true
     },
-     defaultBetAmount: {
+    defaultBetAmount: {
       type: DataTypes.JSONB,
       allowNull: false
     },
@@ -39,7 +39,7 @@ export default (sequelize, DataTypes) => {
       type: DataTypes.BOOLEAN,
       allowNull: true
     },
-        lobbyName: {
+    lobbyName: {
       type: DataTypes.STRING,
       allowNull: true
     },

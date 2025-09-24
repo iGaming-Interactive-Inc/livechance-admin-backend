@@ -9,7 +9,7 @@ export default ({
         allowNull: false,
         primaryKey: true
       },
-       betId: {
+      betId: {
         type: DataTypes.STRING,
         allowNull: true,
         field: 'bet_id'
@@ -48,30 +48,30 @@ export default ({
         field: 'user_id'
       },
       defaultBetAmount: {
-      type: DataTypes.JSONB,
-      allowNull: true,
-      field: 'default_bet_amount'
-    },
+        type: DataTypes.JSONB,
+        allowNull: true,
+        field: 'default_bet_amount'
+      },
       agreedToTnc: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      field: 'agreed_to_tnc'
-    },
-    lobbyName: {
-      type: DataTypes.STRING,
-      allowNull: true,
-      field: 'lobby_name'
-    },
-    lobbyDescription: {
-      type: DataTypes.STRING,
-      allowNull: true,
-      field: 'lobby_description'
-    },
-    lobbyPassword: {
-      type: DataTypes.STRING,
-      allowNull: true,
-      field: 'lobby_password'
-    }
+        type: DataTypes.BOOLEAN,
+        allowNull: true,
+        field: 'agreed_to_tnc'
+      },
+      lobbyName: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        field: 'lobby_name'
+      },
+      lobbyDescription: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        field: 'lobby_description'
+      },
+      lobbyPassword: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        field: 'lobby_password'
+      }
     }, { schema: 'public' })
   },
 
