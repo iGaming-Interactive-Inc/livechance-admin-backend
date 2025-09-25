@@ -24,10 +24,10 @@ export default {
         allowNull: true,
         field: 'default_bet'
       },
-      defaultAmount: {
+      defaultBetAmount: {
         type: DataTypes.JSONB,
         allowNull: true,
-        field: 'default_amount'
+        field: 'default_bet_amount'
       },
       createdAt: {
         type: DataTypes.DATE,
