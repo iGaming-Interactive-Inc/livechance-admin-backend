@@ -10,7 +10,7 @@ export default (sequelize, DataTypes) => {
     },
     videoStreamId: {
       type: DataTypes.BIGINT,
-      allowNull: false,
+      allowNull: true,
       field: 'video_stream_id'
     },
     streamName: {

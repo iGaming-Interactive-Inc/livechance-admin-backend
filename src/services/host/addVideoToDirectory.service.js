@@ -28,6 +28,7 @@ export default class AddVideoToDirectoryService extends ServiceBase {
     const { videoFile, meetingName } = this.args
 
     const bucketName = config.get('aws.s3.stream_bucket_name')
+
     const fileKey = `input/${meetingName}_${uuid()}`.replace(/\s/g, '')
 
     AWS.config.update({
@@ -74,8 +75,6 @@ export default class AddVideoToDirectoryService extends ServiceBase {
         UploadId: uploadId,
         MultipartUpload: { Parts: parts }
       }).promise()
-      console.log('✌️completeRes --->', completeRes)
-
       // Insert into VideoStreamAssets
       const createdAsset = await VideoStreamAssetsModel.create(
         {
@@ -85,8 +84,8 @@ export default class AddVideoToDirectoryService extends ServiceBase {
         },
         { transaction: sequelizeTransaction }
       )
-
       return {
+        videoStreamId: uuid(),
         streamName: createdAsset.streamName,
         streamingUrl: createdAsset.streamingUrl,
         cloudFrontUrl: createdAsset.cloudFrontUrl,

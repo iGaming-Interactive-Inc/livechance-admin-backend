@@ -10,8 +10,8 @@ export default {
         primaryKey: true
       },
       videoStreamId: {
-        type: DataTypes.BIGINT,
-        allowNull: false,
+        type: DataTypes.STRING,
+        allowNull: true,
         field: 'video_stream_id'
       },
       streamName: {
