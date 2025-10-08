@@ -104,6 +104,11 @@ export default ({
         allowNull: true,
         field: 'joining_bonus_amount'
       },
+      joiningBonusChips: {
+        type: DataTypes.DOUBLE,
+        allowNull: true,
+        field: 'joining_bonus_chips'
+      },
       referralBonusAmount: {
         type: DataTypes.DOUBLE,
         allowNull: true,

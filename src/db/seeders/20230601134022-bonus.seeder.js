@@ -39,14 +39,15 @@ export default ({
       {
         days_to_clear: 30,
         promotion_title: 'Registration Bonus',
-        terms_and_conditions: 'The first part is the R$10 registration bonus, if a user successfully signs up, then they will get R$10. For a R$10 registration bonus, we have 15x wager requirements. That is, the total betting amount of user must reach 10*15=150, in order to meet the withdrawal criteria.',
+        terms_and_conditions: 'The first part is the R$3 registration bonus, if a user successfully signs up, then they will get R$3. For a R$3 registration bonus, we have 30x wager requirements. That is, the total betting amount of user must reach 3*30=90, in order to meet the withdrawal criteria.',
         description: 'Registration Bonus ',
         bonus_type: BONUS_TYPES.REGISTRATION,
         active: true,
         currency_code: 'USD',
-        wagering_multiplier: 15,
+        wagering_multiplier: 30,
         visible_in_promotions: true,
-        joining_bonus_amount: 10,
+        joining_bonus_amount: 3,
+        joining_bonus_chips: 10000,
         claimed_count: 1,
         created_at: new Date(),
         updated_at: new Date()
