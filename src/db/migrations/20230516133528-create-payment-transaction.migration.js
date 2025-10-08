@@ -36,12 +36,12 @@ export default ({
         field: 'converted_amount'
       },
       sourceWalletId: {
-        type: DataTypes.BIGINT,
+        type: DataTypes.STRING,
         allowNull: true,
         field: 'source_wallet_id'
       },
       targetWalletId: {
-        type: DataTypes.BIGINT,
+        type: DataTypes.STRING,
         allowNull: true,
         field: 'target_wallet_id'
       },
