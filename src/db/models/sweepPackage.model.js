@@ -15,7 +15,7 @@ export default (sequelize, DataTypes) => {
       field: 'gold_coin'
     },
     sweepCoin: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.DECIMAL(10, 2),
       allowNull: false,
       field: 'sweep_coin'
     },
