@@ -232,4 +232,24 @@ crmRoutes
     responseValidationMiddleware()
   )
 
+crmRoutes
+  .route('/bonus-list')
+  .get(
+    contextMiddleware(),
+    requestValidationMiddleware(),
+    // authenticationMiddleWare,
+    CrmController.bonusList,
+    responseValidationMiddleware()
+  )
+
+crmRoutes
+  .route('/bonus-assignment')
+  .get(
+    contextMiddleware(),
+    requestValidationMiddleware(),
+    // authenticationMiddleWare,
+    CrmController.bonusAssignment,
+    responseValidationMiddleware()
+  )
+
 export default crmRoutes

@@ -11,6 +11,8 @@ import WalletService from '../../services/crm/inTargetWallet.service'
 import ScheduleMailService from '../../services/crm/scheduleMail.service'
 import SendEmailForPreviewService from '../../services/crm/sendEmailForPreview.service'
 import UpdateCrmService from '../../services/crm/updateCrm.service'
+import BonusService from '../../services/crm/inTargetBonus.service'
+import BonusAssignmentService from '../../services/crm/inTargetBonusAssignment.service'
 
 /**
  * Crm Controller for handling all the request of /crm path
@@ -229,6 +231,42 @@ export default class CrmController {
   static async contacts (req, res, next) {
     try {
       const { result, successful, errors } = await ContactService.execute(req.query, req.context)
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+    * Controller method to handle the request for /schedule-mail
+    *
+    * @static
+    * @param {object} req - object contains all the request params sent from the client
+    * @param {object} res - object contains all the response params sent to the client
+    * @param {function} next - function to execute next middleware
+    * @memberof CmsController
+    */
+  static async bonusList (req, res, next) {
+    try {
+      const { result, successful, errors } = await BonusService.execute(req.query, req.context)
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+    /**
+    * Controller method to handle the request for /schedule-mail
+    *
+    * @static
+    * @param {object} req - object contains all the request params sent from the client
+    * @param {object} res - object contains all the response params sent to the client
+    * @param {function} next - function to execute next middleware
+    * @memberof CmsController
+    */
+  static async bonusAssignment (req, res, next) {
+    try {
+      const { result, successful, errors } = await BonusAssignmentService.execute(req.query, req.context)
       sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
     } catch (error) {
       next(error)

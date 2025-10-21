@@ -107,6 +107,9 @@ export default class PlayerTransactionService extends ServiceBase {
           // type: 'Real'
         }
       })
+      if (modifiedtransactions.length === 0) {
+      return { message: 'No data found for the given date range.' }
+      }
       return modifiedtransactions
     } catch (error) {
       console.error('Error fetching transactions:', error)
