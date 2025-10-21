@@ -67,6 +67,10 @@ export default class LoginService extends ServiceBase {
           updated_at: updatedAt
         }
       })
+
+        if (modifiedusers.length === 0) {
+      return { message: 'No data found for the given date range.' }
+      }
       return modifiedusers
     } catch (error) {
       this.addError('InternalServerErrorType')

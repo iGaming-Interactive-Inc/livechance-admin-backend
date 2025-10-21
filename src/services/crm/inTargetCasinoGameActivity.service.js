@@ -277,6 +277,9 @@ export default class CasinoGameActivityService extends ServiceBase {
         ...mappedDiceGames,
         ...mappedRouletteGame
       ]
+        if (combinedData.length === 0) {
+      return { message: 'No data found for the given date range.' }
+      }
       return combinedData
     } catch (error) {
       this.addError('InternalServerErrorType')

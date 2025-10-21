@@ -84,7 +84,9 @@ export default class WalletService extends ServiceBase {
           type: 'Real'
         }
       })
-
+      if (modifiedWallets.length === 0) {
+      return { message: 'No data found for the given date range.' }
+      }
       // return { data: { modifiedWallets, message: 'success' }, errors: [] };
       return modifiedWallets
     } catch (error) {

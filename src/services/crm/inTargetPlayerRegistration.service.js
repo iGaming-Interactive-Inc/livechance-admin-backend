@@ -72,7 +72,9 @@ export default class PlayerRegistrationService extends ServiceBase {
           modified_at: updatedAt
         }
       })
-
+      if (modifiedPlayers.length === 0) {
+      return { message: 'No data found for the given date range.' }
+      }
       return modifiedPlayers
     } catch (error) {
       this.addError('InternalServerErrorType')
