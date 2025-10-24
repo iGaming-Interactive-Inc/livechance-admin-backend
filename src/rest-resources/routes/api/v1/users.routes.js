@@ -409,4 +409,14 @@ usersRoutes
     responseValidationMiddleware()
   )
 
+usersRoutes
+  .route('/wallet-sources')
+  .get(
+    contextMiddleware(),
+    requestValidationMiddleware(),
+    authenticationMiddleWare,
+    UserController.getUserWalletSources,
+    responseValidationMiddleware()
+  )
+
 export default usersRoutes

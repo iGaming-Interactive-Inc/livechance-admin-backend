@@ -20,6 +20,7 @@ import GetAllUserBonusService from '../../services/users/getUsersAllBonus.servic
 import ChangeWithdrawStatusService from '../../services/users/updateWithdrawEnable.service'
 import CreateUserAnnouncementService from '../../services/users/createUserAnnouncement.service'
 import GetUserAnnouncementService from '../../services/users/getUserAnnouncement.service'
+import GetUserWalletSourcesService from '../../services/users/getUserWalletSources.service'
 
 /**
  * User Controller for handling all the request of /users path
@@ -337,6 +338,24 @@ export default class UserController {
   static async getUserAnnouncement (req, res, next) {
     try {
       const { result, successful, errors } = await GetUserAnnouncementService.execute(req.query, req.context)
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+   * Controller method to get user's wallet sources (bonus playthrough tracking)
+   *
+   * @static
+   * @param {object} req - object contains all the request params sent from the client
+   * @param {object} res - object contains all the response params sent to the client
+   * @param {function} next - function to execute next middleware
+   * @memberof UserController
+   */
+  static async getUserWalletSources (req, res, next) {
+    try {
+      const { result, successful, errors } = await GetUserWalletSourcesService.execute(req.query, req.context)
       sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
     } catch (error) {
       next(error)
