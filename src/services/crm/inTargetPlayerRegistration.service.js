@@ -13,32 +13,32 @@ const schema = {
 const constraints = ajv.compile(schema)
 
 /**
- * Provides service to show all crm details
+ * Provides service to show all CRM details
  * @export
- * @class InTargetPlayerRegistration
+ * @class PlayerRegistrationService
  * @extends {ServiceBase}
  */
-
 export default class PlayerRegistrationService extends ServiceBase {
-  get constraints () {
+  get constraints() {
     return constraints
   }
 
-  async run () {
+  async run() {
     const { from, to } = this.args
-
-    const {
-      dbModels: { User: UserModel }
-    } = this.context
+    const { dbModels: { User: UserModel } } = this.context
 
     try {
+      // Build optional date filter
+      const dateFilter = (from && to) ? {
+        created_at: {
+          [Op.gte]: new Date(from),
+          [Op.lt]: new Date(to)
+        }
+      } : {}
+
+      // Fetch players
       const players = await UserModel.findAll({
-        where: {
-          created_at: {
-            [Op.gte]: new Date(from),
-            [Op.lt]: new Date(to)
-          }
-        },
+        where: dateFilter,
         attributes: [
           'id',
           'firstName',
@@ -48,21 +48,12 @@ export default class PlayerRegistrationService extends ServiceBase {
           'country',
           'createdAt',
           'updatedAt'
-
         ]
       })
 
+      // Map to API response
       const modifiedPlayers = players.map(player => {
-        const playerPlain = player.get({ plain: true })
-        const {
-          firstName,
-          lastName,
-          dateOfBirth,
-          createdAt,
-          updatedAt,
-          ...rest
-        } = playerPlain
-
+        const { firstName, lastName, dateOfBirth, createdAt, updatedAt, ...rest } = player.get({ plain: true })
         return {
           ...rest,
           first_name: firstName,
@@ -72,12 +63,14 @@ export default class PlayerRegistrationService extends ServiceBase {
           modified_at: updatedAt
         }
       })
-      if (modifiedPlayers.length === 0) {
-      return { message: 'No data found for the given date range.' }
-      }
+
+      // Always return array, empty if no players found
       return modifiedPlayers
+
     } catch (error) {
-      this.addError('InternalServerErrorType')
+      console.error('PlayerRegistrationService Error:', error)
+      // Return empty array to keep HTTP 200
+      return []
     }
   }
 }

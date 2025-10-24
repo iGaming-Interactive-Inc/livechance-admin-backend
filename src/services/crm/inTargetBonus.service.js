@@ -35,9 +35,9 @@ export default class BonusService extends ServiceBase {
         }
       })
 
-      if (modifiedBonuses.length === 0) {
-        return { message: 'No data found.' }
-      }
+      // if (modifiedBonuses.length === 0) {
+      //   return { message: 'No data found.' }
+      // }
 
 
       return modifiedBonuses

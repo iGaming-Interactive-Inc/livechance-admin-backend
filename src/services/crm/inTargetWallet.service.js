@@ -8,18 +8,17 @@ const schema = {
     from: { type: 'string', format: 'date-time' },
     to: { type: 'string', format: 'date-time' }
   },
-  required: ['from', 'to'],
-  additionalProperties: false
+  additionalProperties: false // No extra params allowed
 }
 
 const constraints = ajv.compile(schema)
 
 export default class WalletService extends ServiceBase {
-  get constraints () {
+  get constraints() {
     return constraints
   }
 
-  async run () {
+  async run() {
     const { from, to } = this.args
 
     const {
@@ -30,18 +29,22 @@ export default class WalletService extends ServiceBase {
     } = this.context
 
     try {
+      // Validate input if provided
       if (!constraints(this.args)) {
         this.addError('InvalidInputError', 'Invalid input parameters')
-        return
+        return { data: [], errors: ['Invalid input parameters'] }
       }
 
+      // Optional date filter
+      const dateFilter = (from && to) ? {
+        createdAt: {
+          [Op.gte]: new Date(from),
+          [Op.lt]: new Date(to)
+        }
+      } : {}
+
       const wallets = await WalletModel.findAll({
-        where: {
-          createdAt: {
-            [Op.gte]: new Date(from),
-            [Op.lt]: new Date(to)
-          }
-        },
+        where: dateFilter,
         attributes: [
           'id',
           'walletId',
@@ -49,7 +52,6 @@ export default class WalletService extends ServiceBase {
           'createdAt',
           'updatedAt',
           'amount'
-          // 'currencyId'
         ],
         include: [
           {
@@ -74,25 +76,20 @@ export default class WalletService extends ServiceBase {
 
         return {
           ...rest,
-          id: walletId, // Rename walletId to id
-          // Rename updatedAt to updated_at
-          player_id: ownerId, // Rename ownerId to player_id
+          id: walletId,
+          player_id: ownerId,
           balance: amount,
-          currency: currency.code,
-          created_at: createdAt, // Rename createdAt to created_at
+          currency: currency?.code || 'UNKNOWN',
+          created_at: createdAt,
           updated_at: updatedAt,
           type: 'Real'
         }
       })
-      if (modifiedWallets.length === 0) {
-      return { message: 'No data found for the given date range.' }
-      }
-      // return { data: { modifiedWallets, message: 'success' }, errors: [] };
+
       return modifiedWallets
     } catch (error) {
       console.error('Error fetching wallets:', error)
-      this.addError('InternalServerErrorType', error.message)
-      return { data: null, errors: [error.message] }
+      return []
     }
   }
 }

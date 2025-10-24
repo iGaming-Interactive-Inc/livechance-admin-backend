@@ -13,29 +13,27 @@ const schema = {
 const constraints = ajv.compile(schema)
 
 export default class PlayerTransactionService extends ServiceBase {
-  get constraints () {
+  get constraints() {
     return constraints
   }
 
-  async run () {
+  async run() {
     const { from, to } = this.args
-
     const {
-      dbModels: {
-        PaymentTransaction: PaymentTransactionModel,
-        Wallet: WalletModel,
-        Currency: CurrencyModel
-      }
+      dbModels: { PaymentTransaction: PaymentTransactionModel, Wallet: WalletModel, Currency: CurrencyModel }
     } = this.context
 
     try {
-      const transaction = await PaymentTransactionModel.findAll({
-        where: {
-          created_at: {
-            [Op.gte]: new Date(from),
-            [Op.lt]: new Date(to)
-          }
-        },
+      // Optional date filter
+      const dateFilter = (from && to) ? {
+        created_at: {
+          [Op.gte]: new Date(from),
+          [Op.lt]: new Date(to)
+        }
+      } : {}
+
+      const transactions = await PaymentTransactionModel.findAll({
+        where: dateFilter,
         attributes: [
           'transactionId',
           'transactionType',
@@ -45,54 +43,36 @@ export default class PlayerTransactionService extends ServiceBase {
           'updatedAt',
           'primaryWalletId',
           'paymentMethod'
-
         ],
-
         include: [
           {
             model: WalletModel,
             as: 'sourceWallet',
             attributes: [['id', 'walletId']],
-            include: [
-              {
-                model: CurrencyModel,
-                as: 'currency',
-                attributes: ['code']
-              }
-            ]
+            include: [{ model: CurrencyModel, as: 'currency', attributes: ['code'] }]
           },
           {
             model: WalletModel,
             as: 'targetWallet',
             attributes: [['id', 'walletId']],
-            include: [
-              {
-                model: CurrencyModel,
-                as: 'currency',
-                attributes: ['code']
-              }
-            ]
+            include: [{ model: CurrencyModel, as: 'currency', attributes: ['code'] }]
           }
         ]
-        // logging: console.log
       })
 
-      const modifiedtransactions = transaction.map(transaction => {
-        const transactionPlain = transaction.get({ plain: true })
+      const modifiedTransactions = transactions.map(tx => {
         const {
-          createdAt,
-          updatedAt,
           transactionId,
-          // id,
           transactionType,
           actioneeId,
           amount,
-          primaryWalletId,
-          paymentMethod,
+          createdAt,
+          updatedAt,
           sourceWallet,
           targetWallet,
           ...rest
-        } = transactionPlain
+        } = tx.get({ plain: true })
+
         const currencyCode = sourceWallet?.currency?.code || targetWallet?.currency?.code || 'UNKNOWN'
 
         return {
@@ -101,19 +81,18 @@ export default class PlayerTransactionService extends ServiceBase {
           player_id: actioneeId,
           dir: transactionType,
           currency: currencyCode,
-          amount: amount,
-          created_at: createdAt, // Rename createdAt to created_at
+          amount,
+          created_at: createdAt,
           updated_at: updatedAt
-          // type: 'Real'
         }
       })
-      if (modifiedtransactions.length === 0) {
-      return { message: 'No data found for the given date range.' }
-      }
-      return modifiedtransactions
+
+      // Always return an array, empty if no transactions
+      return modifiedTransactions
     } catch (error) {
       console.error('Error fetching transactions:', error)
-      this.addError('InternalServerErrorType')
+      // Return empty array on error to ensure HTTP 200
+      return []
     }
   }
 }

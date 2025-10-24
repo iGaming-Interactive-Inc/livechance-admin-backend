@@ -13,52 +13,39 @@ const schema = {
 const constraints = ajv.compile(schema)
 
 /**
- * Provides service to show all crm details
+ * Provides service to show all CRM details
  * @export
- * @class InTargetPlayerRegistration
+ * @class LoginService
  * @extends {ServiceBase}
  */
-
 export default class LoginService extends ServiceBase {
-  get constraints () {
+  get constraints() {
     return constraints
   }
 
-  async run () {
+  async run() {
     const { from, to } = this.args
-
-    const {
-      dbModels: { User: UserModel }
-    } = this.context
+    const { dbModels: { User: UserModel } } = this.context
 
     try {
+      // Build optional date filter
+      const dateFilter = (from && to) ? {
+        created_at: {
+          [Op.gte]: new Date(from),
+          [Op.lt]: new Date(to)
+        }
+      } : {}
+      console.log("11111111111111111",dateFilter);
+
+      // Fetch users from DB
       const users = await UserModel.findAll({
-        where: {
-          created_at: {
-            [Op.gte]: new Date(from),
-            [Op.lt]: new Date(to)
-          }
-        },
-        attributes: [
-          'userUniqueId',
-          'id',
-          'createdAt',
-          'updatedAt'
-        ]
+        where: dateFilter,
+        attributes: ['userUniqueId', 'id', 'createdAt', 'updatedAt']
       })
 
-      const modifiedusers = users.map(user => {
-        const userPlain = user.get({ plain: true })
-        const {
-          createdAt,
-          updatedAt,
-          userUniqueId,
-          id,
-          amount,
-          currency,
-          ...rest
-        } = userPlain
-
+      // Map to required response structure
+      const modifiedUsers = users.map(user => {
+        const { createdAt, updatedAt, userUniqueId, id, ...rest } = user.get({ plain: true })
         return {
           ...rest,
           id: userUniqueId,
@@ -67,13 +54,14 @@ export default class LoginService extends ServiceBase {
           updated_at: updatedAt
         }
       })
+      console.log("22222222222222",modifiedUsers);
+      // Always return array (empty if no users)
+      return modifiedUsers
 
-        if (modifiedusers.length === 0) {
-      return { message: 'No data found for the given date range.' }
-      }
-      return modifiedusers
     } catch (error) {
-      this.addError('InternalServerErrorType')
+      console.error('LoginService Error:000000000000000000000', error)
+      // Return empty array even if DB error to maintain HTTP 200
+      return []
     }
   }
 }
