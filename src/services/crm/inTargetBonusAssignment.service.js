@@ -1,10 +1,8 @@
-import { Op } from 'sequelize';
 import ServiceBase from '../../libs/serviceBase';
-import { BONUS_STATUS } from '../../libs/constants'
+import { BONUS_STATUS } from '../../libs/constants';
 
 export default class BonusAssignmentService extends ServiceBase {
   async run() {
-
     const {
       dbModels: { UserBonus: UserBonusModel },
     } = this.context;
@@ -25,16 +23,15 @@ export default class BonusAssignmentService extends ServiceBase {
       });
 
       const formattedAssignments = bonusAssignments.map((assignment) => {
-        const assignmentPlain = assignment.get({ plain: true });
         const {
-          createdAt,
-          updatedAt,
-          expiresAt,
           id,
           bonusId,
           userId,
+          expiresAt,
+          createdAt,
+          updatedAt,
           ...rest
-        } = assignmentPlain;
+        } = assignment.get({ plain: true });
 
         return {
           ...rest,
@@ -47,13 +44,12 @@ export default class BonusAssignmentService extends ServiceBase {
         };
       });
 
-      if (formattedAssignments.length === 0) {
-        return { message: 'No data found.' };
-      }
-
+      // Always return an array, even if empty
       return formattedAssignments;
     } catch (error) {
-      this.addError('InternalServerErrorType');
+      console.error('Error fetching bonus assignments:', error);
+      // Return empty array on error
+      return [];
     }
   }
 }
