@@ -18,6 +18,8 @@ import UpdateOtherBonusStatusService from '../../services/bonus/updateOtherBonus
 import UpdateRegistrationBonusService from '../../services/bonus/updateRegistrationBonus.service'
 import UpdateRegistrationBonusStatusService from '../../services/bonus/updateRegistrationBonusStatus.service'
 import UpdateRewardsService from '../../services/bonus/updateRewards.service'
+import DistributeCashbackBonusService from '../../services/bonus/distributeCashbackBonus.service'
+import DistributeFestiveBonusService from '../../services/bonus/distributeFestiveBonus.service'
 
 /**
  * Bonus Controller for handling all the request of /bonus path
@@ -362,6 +364,42 @@ export default class BonusController {
   static async updateRewards (req, res, next) {
     try {
       const { result, successful, errors } = await UpdateRewardsService.execute({ ...req.body, imageFile: req.files?.[0] }, req.context)
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+* Controller method to distribute cashback bonus to a user
+*
+* @static
+* @param {object} req - object contains all the request params sent from the client
+* @param {object} res - object contains all the response params sent to the client
+* @param {function} next - function to execute next middleware
+* @memberof BonusController
+*/
+  static async distributeCashbackBonus (req, res, next) {
+    try {
+      const { result, successful, errors } = await DistributeCashbackBonusService.execute(req.body, req.context)
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+* Controller method to distribute festive/event bonus to a user
+*
+* @static
+* @param {object} req - object contains all the request params sent from the client
+* @param {object} res - object contains all the response params sent to the client
+* @param {function} next - function to execute next middleware
+* @memberof BonusController
+*/
+  static async distributeFestiveBonus (req, res, next) {
+    try {
+      const { result, successful, errors } = await DistributeFestiveBonusService.execute(req.body, req.context)
       sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
     } catch (error) {
       next(error)

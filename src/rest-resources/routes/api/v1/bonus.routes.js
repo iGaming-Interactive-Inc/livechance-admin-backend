@@ -208,4 +208,24 @@ bonusRoutes
     responseValidationMiddleware()
   )
 
+bonusRoutes
+  .route('/distribute-cashback')
+  .post(
+    contextMiddleware(true),
+    authenticationMiddleWare,
+    requestValidationMiddleware(),
+    BonusController.distributeCashbackBonus,
+    responseValidationMiddleware()
+  )
+
+bonusRoutes
+  .route('/distribute-festive')
+  .post(
+    contextMiddleware(true),
+    authenticationMiddleWare,
+    requestValidationMiddleware(),
+    BonusController.distributeFestiveBonus,
+    responseValidationMiddleware()
+  )
+
 export default bonusRoutes

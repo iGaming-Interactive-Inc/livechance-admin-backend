@@ -168,12 +168,52 @@ export const BONUS_TYPES = {
   REGISTRATION: 'registration',
   DEPOSIT: 'deposit',
   FREESPINS: 'freespins',
-  Referral: 'referral',
+  REFERRAL: 'referral',
   OTHER: 'other',
-  CASHBACK: 'cashback'
+  CASHBACK: 'cashback',
+  FESTIVE: 'festive',
+  PURCHASE: 'purchase',
 }
 
 export const SETTLEMENT_STATUS = {
   COMPLETED: 'completed',
   PENDING: 'pending'
 }
+
+// Wallet Source Types for multi-source bonus tracking
+export const SOURCE_TYPES = {
+  PURCHASE: 'purchase',
+  WELCOME: 'welcome',
+  CASHBACK: 'cashback',
+  FESTIVE: 'festive',
+  REFERRAL: 'referral'
+}
+
+// Turnaround multipliers for different source types
+export const TURNAROUND_MULTIPLIERS = {
+  PURCHASE: 1,
+  WELCOME: 3,
+  FESTIVE: 3,
+  CASHBACK: 5,
+  REFERRAL: 3,
+  OTHER: 1
+}
+
+// Wallet Source Status
+export const WALLET_SOURCE_STATUS = {
+  ACTIVE: 'active',
+  COMPLETED: 'completed',
+  REDEEMED: 'redeemed',
+  EXPIRED: 'expired'
+}
+
+// Redemption Status
+export const REDEMPTION_STATUS = {
+  PENDING: 'pending',
+  APPROVED: 'approved',
+  REJECTED: 'rejected',
+  COMPLETED: 'completed'
+}
+
+// Minimum redemption amount in SC
+export const MINIMUM_REDEMPTION_AMOUNT = 100
