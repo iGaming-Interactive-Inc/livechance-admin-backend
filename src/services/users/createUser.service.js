@@ -23,9 +23,17 @@ const schema = {
     active: { type: 'boolean' },
     emailVerified: { type: 'boolean' },
     userType: { type: 'string' },
-    country: { type: 'string' }
+    country: { type: 'string' },
+    // ✅ Leveling and RakeBack Defaults — FIXED
+    level: { type: 'number', default: 1 },
+    currentXp: { type: 'number', default: 0 },
+    nextLevelXp: { type: 'number', default: 1000 },
+    lifetimeXp: { type: 'number', default: 0 },
+    rakeBackPercentage: { type: 'number', default: 0 },
+    totalRakeBackEarned: { type: 'number', default: 0 }
   },
-  required: ['email', 'password', 'userName']
+  required: ['email', 'password', 'userName'],
+  additionalProperties: false
 }
 
 const constraints = ajv.compile(schema)
@@ -156,6 +164,6 @@ export default class CreateUserService extends ServiceBase {
       emailDynamicData: emailData
     })
 
-    return { newUser: newUser.toJSON(), message: 'User Created Sucessfully' }
+    return { newUser: newUser.toJSON(), message: 'User Created Successfully' }
   }
 }
