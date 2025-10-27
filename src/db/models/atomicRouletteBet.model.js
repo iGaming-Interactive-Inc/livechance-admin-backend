@@ -1,4 +1,4 @@
-import { BET_RESULT, DEFAULT_GAME_ID, USER_TYPES } from '../../libs/constants'
+import { BET_RESULT, DEFAULT_GAME_ID } from '../../libs/constants'
 
 export default (sequelize, DataTypes) => {
   const AtomicRouletteBet = sequelize.define('AtomicRouletteBet', {
@@ -63,6 +63,15 @@ export default (sequelize, DataTypes) => {
     },
     meetingId: {
       type: DataTypes.STRING,
+      allowNull: true
+    },
+    xpEarned: {
+      type: DataTypes.DECIMAL(20, 8),
+      allowNull: true,
+      defaultValue: 0
+    },
+    xpProcessedAt: {
+      type: DataTypes.DATE,
       allowNull: true
     }
   }, {

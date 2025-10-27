@@ -62,6 +62,15 @@ export default (sequelize, DataTypes) => {
       type: DataTypes.STRING,
       allowNull: false
     },
+    xpEarned: {
+      type: DataTypes.DECIMAL(20, 8),
+      allowNull: true,
+      defaultValue: 0
+    },
+    xpProcessedAt: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
     sessionId: {
       type: DataTypes.STRING,
       defaultValue: DataTypes.UUIDV4,
