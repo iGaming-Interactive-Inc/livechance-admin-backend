@@ -43,6 +43,6 @@ export default class ChangeUserStatusService extends ServiceBase {
       const cacheTokenKey = getUserTokenCacheKey(userId)
       removeData(cacheTokenKey)
     }
-    return { userStatus: user.active, message: 'User Status Changed Sucessfully' }
+    return { userStatus: user.active, message: 'User Status Changed Successfully' }
   }
 }

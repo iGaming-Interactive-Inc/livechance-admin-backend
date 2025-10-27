@@ -43,6 +43,6 @@ export default class UpdateAffiliateUserStatusService extends ServiceBase {
       const cacheTokenKey = getUserTokenCacheKey(userId)
       removeData(cacheTokenKey)
     }
-    return { userStatus: user.active, message: 'Affiliate User Status Changed Sucessfully' }
+    return { userStatus: user.active, message: 'Affiliate User Status Changed Successfully' }
   }
 }

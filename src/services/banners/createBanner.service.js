@@ -90,7 +90,7 @@ export default class CreateBannerService extends ServiceBase {
       })
 
       return {
-        message: 'Banner Created Sucessfully',
+        message: 'Banner Created Successfully',
         banner: newBanner.toJSON()
       }
     } catch (e) {

@@ -77,7 +77,7 @@ export default class CreateAffiliateService extends ServiceBase {
       })
 
       return {
-        message: 'Affiliate Created Sucessfully',
+        message: 'Affiliate Created Successfully',
         affiliate: newAffiliate.toJSON()
       }
     } catch (e) {

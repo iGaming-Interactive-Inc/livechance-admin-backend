@@ -43,6 +43,6 @@ export default class ChangeAdminStatusService extends ServiceBase {
       const cacheTokenKey = getAdminTokenCacheKey(adminId)
       removeData(cacheTokenKey)
     }
-    return { adminStatus: admin.active, message: 'Admin Status Changed Sucessfully' }
+    return { adminStatus: admin.active, message: 'Admin Status Changed Successfully' }
   }
 }

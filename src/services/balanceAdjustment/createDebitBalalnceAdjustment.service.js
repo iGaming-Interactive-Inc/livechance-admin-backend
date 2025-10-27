@@ -80,14 +80,12 @@ export default class CreateDebitBalanceAdjustmentService extends ServiceBase {
     const primaryCurrency = await CurrencyModel.findOne({
       where: { id: Number(currencyId) }
     })
-    console.log('✌️primaryCurrency --->', primaryCurrency)
 
     const primaryCurrencyWallet = await WalletModel.findOne({
       where: { ownerId: userId, currencyId: Number(currencyId) },
       lock: { level: sequelizeTransaction.LOCK.UPDATE, of: WalletModel },
       transaction: sequelizeTransaction
     })
-    console.log('✌️primaryCurrencyWallet --->', primaryCurrencyWallet)
 
     const transactionObj = {
       actioneeType: USER_TYPES.ADMIN,
@@ -118,6 +116,6 @@ export default class CreateDebitBalanceAdjustmentService extends ServiceBase {
 
     // WalletEmitter.emitUserWalletBalance(primaryCurrencyWallet?.toJSON(), primaryCurrencyWallet.ownerId)
 
-    return { newBalance: balanceUpdated.toJSON(), message: 'Balance Adjustment Done Sucessfully' }
+    return { newBalance: balanceUpdated.toJSON(), message: 'Balance Adjustment Done Successfully' }
   }
 }

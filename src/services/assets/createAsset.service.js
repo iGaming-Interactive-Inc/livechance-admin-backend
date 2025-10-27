@@ -67,7 +67,7 @@ export default class CreateAssetService extends ServiceBase {
         })
 
         return {
-          message: 'Asset Created Sucessfully',
+          message: 'Asset Created Successfully',
           asset: newAsset.toJSON()
         }
       } else {

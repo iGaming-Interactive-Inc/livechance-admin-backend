@@ -50,6 +50,6 @@ export default class CreateAdminRoleService extends ServiceBase {
     { transaction: sequelizeTransaction }
     )
 
-    return { newRole: newAdminRole.toJSON(), message: 'Role Created Sucessfully' }
+    return { newRole: newAdminRole.toJSON(), message: 'Role Created Successfully' }
   }
 }

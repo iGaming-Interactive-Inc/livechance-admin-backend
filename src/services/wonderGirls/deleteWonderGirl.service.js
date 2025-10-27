@@ -48,7 +48,7 @@ export default class DeleteWonderGirlService extends ServiceBase {
     })
 
     return {
-      message: 'Wonder girls Deleted Sucessfully'
+      message: 'Wonder girls Deleted Successfully'
     }
   }
 }

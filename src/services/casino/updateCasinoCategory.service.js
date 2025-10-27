@@ -91,7 +91,7 @@ export default class UpdateCasinoCategoryService extends ServiceBase {
       })
 
       return {
-        message: 'Category Updated Sucessfully'
+        message: 'Category Updated Successfully'
       }
     } catch (e) {
       console.log(e)
