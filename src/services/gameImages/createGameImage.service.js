@@ -71,7 +71,7 @@ export default class CreateGameImageService extends ServiceBase {
         })
 
         return {
-          message: 'Game Image Created Sucessfully',
+          message: 'Game Image Created Successfully',
           gameImage: newGameImage.toJSON()
         }
       } else {

@@ -47,7 +47,7 @@ export default class DeleteGameImageService extends ServiceBase {
     })
 
     return {
-      message: 'Game Image Deleted Sucessfully'
+      message: 'Game Image Deleted Successfully'
     }
   }
 }

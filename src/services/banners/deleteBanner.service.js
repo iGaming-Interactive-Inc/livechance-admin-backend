@@ -47,7 +47,7 @@ export default class DeleteBannerService extends ServiceBase {
     })
 
     return {
-      message: 'Banner Deleted Sucessfully'
+      message: 'Banner Deleted Successfully'
     }
   }
 }

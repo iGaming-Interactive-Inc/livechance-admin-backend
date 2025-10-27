@@ -116,6 +116,6 @@ export default class CreateCreditBalanceAdjustmentService extends ServiceBase {
 
     // WalletEmitter.emitprimaryCurrencyWalletBalance(primaryCurrencyWallet?.toJSON(), primaryCurrencyWallet.ownerId)
 
-    return { newBalance: balanceUpdated.toJSON(), message: 'Balance Adjustment Done Sucessfully' }
+    return { newBalance: balanceUpdated.toJSON(), message: 'Balance Adjustment Done Successfully' }
   }
 }

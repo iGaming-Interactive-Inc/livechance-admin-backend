@@ -65,7 +65,7 @@ export default class DeleteBonusService extends ServiceBase {
       })
 
       return {
-        message: 'Bonus Deleted Sucessfully'
+        message: 'Bonus Deleted Successfully'
       }
     } catch (e) {
       return this.addError('SomethingWentWrongErrorType', 'Something Went Wrong')

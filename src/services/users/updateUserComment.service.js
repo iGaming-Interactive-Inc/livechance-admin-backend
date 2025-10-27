@@ -33,6 +33,6 @@ export default class ChangeCommentStatusService extends ServiceBase {
       }
     )
 
-    return { comment, message: 'Comment Status Changed Sucessfully' }
+    return { comment, message: 'Comment Status Changed Successfully' }
   }
 }

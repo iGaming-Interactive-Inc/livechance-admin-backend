@@ -78,7 +78,7 @@ export default class CreateWonderGirlService extends ServiceBase {
       })
 
       return {
-        message: 'Wonder Girls Created Sucessfully'
+        message: 'Wonder Girls Created Successfully'
       }
     } catch (e) {
       return this.addError('SomethingWentWrongErrorType', 'Something Went Wrong')

@@ -35,6 +35,6 @@ export default class UpdateWonderGirlStatusService extends ServiceBase {
       return this.addError('WonderGirlNotExistsErrorType')
     }
 
-    return { message: 'Wonder Girls Status Updated Sucessfully' }
+    return { message: 'Wonder Girls Status Updated Successfully' }
   }
 }

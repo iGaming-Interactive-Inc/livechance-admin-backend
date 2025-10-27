@@ -46,7 +46,7 @@ export default class DeleteAffiliateService extends ServiceBase {
     })
 
     return {
-      message: 'Affiliate Deleted Sucessfully'
+      message: 'Affiliate Deleted Successfully'
     }
   }
 }

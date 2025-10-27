@@ -55,7 +55,7 @@ export default class CreateAffiliateCommisionSettingService extends ServiceBase 
       })
 
       return {
-        message: 'Affiliate Commision setting Created Sucessfully',
+        message: 'Affiliate Commision setting Created Successfully',
         affiliate: newAffilteCommisionSetting.toJSON()
       }
     } catch (e) {
