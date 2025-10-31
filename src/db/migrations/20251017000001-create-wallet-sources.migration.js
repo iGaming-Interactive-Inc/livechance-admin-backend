@@ -33,7 +33,7 @@ export async function up(queryInterface, Sequelize) {
       source_type: {
         type: Sequelize.STRING,
         allowNull: false,
-        comment: 'purchase, welcome, cashback, festive, referral'
+        comment: 'deposit, welcome, cashback, festive, referral'
       },
       initial_amount: {
         type: Sequelize.DOUBLE,
@@ -44,7 +44,7 @@ export async function up(queryInterface, Sequelize) {
         type: Sequelize.INTEGER,
         allowNull: false,
         defaultValue: 1,
-        comment: '1x for purchase, 3x for welcome/festive, 5x for cashback'
+        comment: '1x for deposit, 1x for welcome/festive, 5x for cashback'
       },
       required_playthrough: {
         type: Sequelize.DOUBLE,

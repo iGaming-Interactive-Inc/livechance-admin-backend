@@ -172,7 +172,6 @@ export const BONUS_TYPES = {
   OTHER: 'other',
   CASHBACK: 'cashback',
   FESTIVE: 'festive',
-  PURCHASE: 'purchase',
 }
 
 export const SETTLEMENT_STATUS = {
@@ -182,7 +181,7 @@ export const SETTLEMENT_STATUS = {
 
 // Wallet Source Types for multi-source bonus tracking
 export const SOURCE_TYPES = {
-  PURCHASE: 'purchase',
+  DEPOSIT: 'deposit',
   WELCOME: 'welcome',
   CASHBACK: 'cashback',
   FESTIVE: 'festive',
@@ -191,8 +190,8 @@ export const SOURCE_TYPES = {
 
 // Turnaround multipliers for different source types
 export const TURNAROUND_MULTIPLIERS = {
-  PURCHASE: 1,
-  WELCOME: 3,
+  DEPOSIT: 1,
+  WELCOME: 1,
   FESTIVE: 3,
   CASHBACK: 5,
   REFERRAL: 3,

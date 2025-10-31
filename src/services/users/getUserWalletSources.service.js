@@ -6,7 +6,7 @@ const schema = {
   properties: {
     userId: { type: 'number' },
     status: { type: 'string', enum: ['active', 'completed', 'redeemed', 'expired'] },
-    sourceType: { type: 'string', enum: ['purchase', 'welcome', 'cashback', 'festive', 'referral'] },
+    sourceType: { type: 'string', enum: ['deposit', 'welcome', 'cashback', 'festive', 'referral'] },
     limit: { type: 'number', default: 20, maximum: 100 },
     offset: { type: 'number', default: 0 }
   },

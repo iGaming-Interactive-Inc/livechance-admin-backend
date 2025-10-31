@@ -3,7 +3,7 @@ import { DataTypes } from 'sequelize'
 /**
  * WalletSource Model
  * Tracks different sources of SC (Sweep Coins) with independent playthrough requirements
- * Each source (purchase, welcome bonus, cashback, festive) has its own turnaround multiplier
+ * Each source (deposit, welcome bonus, cashback, festive) has its own turnaround multiplier
  */
 export default function (sequelize) {
   const WalletSource = sequelize.define('WalletSource', {
@@ -35,7 +35,7 @@ export default function (sequelize) {
       type: DataTypes.STRING,
       allowNull: false,
       field: 'source_type',
-      comment: 'Type of source: purchase, welcome, cashback, festive, referral'
+      comment: 'Type of source: deposit, welcome, cashback, festive, referral'
     },
     initialAmount: {
       type: DataTypes.DOUBLE,
@@ -92,7 +92,7 @@ export default function (sequelize) {
       type: DataTypes.UUID,
       allowNull: true,
       field: 'transaction_id',
-      comment: 'Reference to transaction if this source is from a purchase'
+      comment: 'Reference to transaction if this source is from a deposit'
     },
     expiresAt: {
       type: DataTypes.DATE,
