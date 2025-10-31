@@ -56,9 +56,9 @@ export default ({
       },
       {
         days_to_clear: 30,
-        promotion_title: 'Deposit Bonus',
+        promotion_title: 'Deposit Bonus (First Purchase Bonus)',
         terms_and_conditions: 'The deposit bonus, where the user gets 100% back on their  first recharge, up to R$1000. For example, if player A recharges 10 real money, he will get 10 as bonus, 20 in total. Player B recharges 2000, he will get 1000 as a bonus(since the maximum limit is 1000)The second recharge will return 50% as a bonus,up to R$1000.  The third recharge will return 25% as a bonus, up to R$1000.',
-        description: 'Deposit Bonus ',
+        description: 'Deposit Bonus (First Purchase Bonus)',
         bonus_percent: JSON.stringify({
           deposit1: 100,
           deposit2: 50,
@@ -67,9 +67,9 @@ export default ({
         bonus_type: BONUS_TYPES.DEPOSIT,
         active: true,
         currency_code: 'USD',
-        wagering_multiplier: TURNAROUND_MULTIPLIERS.OTHER,
+        wagering_multiplier: TURNAROUND_MULTIPLIERS.DEPOSIT,
         visible_in_promotions: true,
-        min_deposit: 500,
+        min_deposit: 10,
         max_deposit_bonus_amount: 1000,
         claimed_count: 1,
         created_at: new Date(),
@@ -106,21 +106,7 @@ export default ({
         claimed_count: 1,
         created_at: new Date(),
         updated_at: new Date()
-      },
-      {
-        days_to_clear: 30,
-        promotion_title: 'First Purchase Bonus',
-        terms_and_conditions: '',
-        description: 'First Purchase Bonus ',
-        bonus_type: BONUS_TYPES.PURCHASE,
-        active: true,
-        currency_code: 'USD',
-        wagering_multiplier: TURNAROUND_MULTIPLIERS.PURCHASE,
-        visible_in_promotions: true,
-        claimed_count: 1,
-        created_at: new Date(),
-        updated_at: new Date()
-      },
+      }
     ])
   },
 
