@@ -44,6 +44,12 @@ export default function (sequelize) {
       field: 'initial_amount',
       comment: 'Initial SC amount from this source'
     },
+    currentBalance: {
+      type: DataTypes.DOUBLE,
+      allowNull: false,
+      defaultValue: 0.0,
+      comment: 'DYNAMIC - Tracks actual remaining balance after wins/losses'
+    },
     turnaroundMultiplier: {
       type: DataTypes.INTEGER,
       allowNull: false,
@@ -100,25 +106,6 @@ export default function (sequelize) {
       field: 'expires_at',
       comment: 'Expiration date for this source (if applicable)'
     },
-    moreDetails: {
-      type: DataTypes.JSONB,
-      allowNull: true,
-      defaultValue: {},
-      field: 'more_details',
-      comment: 'Additional details (event name, package details, etc.)'
-    },
-    createdAt: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: DataTypes.NOW,
-      field: 'created_at'
-    },
-    updatedAt: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: DataTypes.NOW,
-      field: 'updated_at'
-    }
   }, {
     sequelize,
     tableName: 'wallet_sources',
