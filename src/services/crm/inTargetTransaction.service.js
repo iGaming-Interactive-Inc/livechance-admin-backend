@@ -1,5 +1,5 @@
 import ajv from '../../libs/ajv'
-import { Op } from 'sequelize'
+import { Sequelize, Op } from 'sequelize'
 import ServiceBase from '../../libs/serviceBase'
 
 const schema = {
@@ -48,17 +48,25 @@ export default class PlayerTransactionService extends ServiceBase {
           {
             model: WalletModel,
             as: 'sourceWallet',
+            required: false,
+            // 👇 This line forces a cast to bigint for proper comparison
+            on: Sequelize.where(
+              Sequelize.cast(Sequelize.col('PaymentTransaction.source_wallet_id'), 'bigint'),
+              '=',
+              Sequelize.col('sourceWallet.id')
+            ),
             attributes: [['id', 'walletId']],
-            include: [{ model: CurrencyModel, as: 'currency', attributes: ['code'] }]
-          },
-          {
-            model: WalletModel,
-            as: 'targetWallet',
-            attributes: [['id', 'walletId']],
-            include: [{ model: CurrencyModel, as: 'currency', attributes: ['code'] }]
+            include: [
+              {
+                model: CurrencyModel,
+                as: 'currency',
+                attributes: ['code']
+              }
+            ]
           }
         ]
       })
+      console.log(transactions,"==========================transaction");
 
       const modifiedTransactions = transactions.map(tx => {
         const {
@@ -72,6 +80,7 @@ export default class PlayerTransactionService extends ServiceBase {
           targetWallet,
           ...rest
         } = tx.get({ plain: true })
+        // console.log(modifiedTransactions,"==========modified================");
 
         const currencyCode = sourceWallet?.currency?.code || targetWallet?.currency?.code || 'UNKNOWN'
 
@@ -80,7 +89,7 @@ export default class PlayerTransactionService extends ServiceBase {
           id: transactionId,
           player_id: actioneeId,
           dir: transactionType,
-          currency: currencyCode,
+          currency: "USD",
           amount,
           created_at: createdAt,
           updated_at: updatedAt

@@ -28,6 +28,7 @@ export default class CasinoGameActivityService extends ServiceBase {
         CrashGameBet: CrashGameBetModel,
         DiceGameBet: DiceGameBetModel,
         RouletteGameBet: RouletteGameBetModel,
+        AtomicRouletteBet: AtomicRouletteBetModel,
         Currency: CurrencyModel,
         Game: GamesModel,
         CasinoGame: CasinoGameModel
@@ -95,13 +96,15 @@ export default class CasinoGameActivityService extends ServiceBase {
       const mappedCrashGame = mapGameBets(await CrashGameBetModel.findAll({ where: dateFilter, include: [{ model: CurrencyModel, as: 'currency', attributes: ['code'] }, { model: GamesModel, as: 'game', attributes: ['name'] }] }))
       const mappedDiceGames = mapGameBets(await DiceGameBetModel.findAll({ where: dateFilter, include: [{ model: CurrencyModel, as: 'currency', attributes: ['code'] }, { model: GamesModel, as: 'game', attributes: ['name'] }] }))
       const mappedRouletteGame = mapGameBets(await RouletteGameBetModel.findAll({ where: dateFilter, include: [{ model: CurrencyModel, as: 'currency', attributes: ['code'] }, { model: GamesModel, as: 'game', attributes: ['name'] }] }))
+      const mappedAtomicRouletteGame = mapGameBets(await AtomicRouletteBetModel.findAll({ where: dateFilter, include: [{ model: CurrencyModel, as: 'currency', attributes: ['code'] }, { model: GamesModel, as: 'game', attributes: ['name'] }] }))
 
       const combinedData = [
         ...combinedMappedTransactions,
         ...mappedBlackjackGames,
         ...mappedCrashGame,
         ...mappedDiceGames,
-        ...mappedRouletteGame
+        ...mappedRouletteGame,
+        ...mappedAtomicRouletteGame
       ]
 
       return combinedData // Will return empty array if no records found
