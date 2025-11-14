@@ -20,19 +20,33 @@ export default class PlayerTransactionService extends ServiceBase {
   async run() {
     const { from, to } = this.args
     const {
-      dbModels: { PaymentTransaction: PaymentTransactionModel, Wallet: WalletModel, Currency: CurrencyModel }
+      dbModels: {
+        PaymentTransaction: PaymentTransactionModel,
+        Transaction: TransactionModel,
+        Wallet: WalletModel,
+        Currency: CurrencyModel
+      }
     } = this.context
 
     try {
-      // Optional date filter
-      const dateFilter = (from && to) ? {
-        created_at: {
-          [Op.gte]: new Date(from),
-          [Op.lt]: new Date(to)
-        }
-      } : {}
 
-      const transactions = await PaymentTransactionModel.findAll({
+      const dateFilter = (from && to)
+        ? {
+            created_at: {
+              [Op.gte]: new Date(from),
+              [Op.lt]: new Date(to)
+            }
+          }
+        : {}
+
+      const currencyFilter = {
+        [Op.or]: [
+          { id: 1 },
+          { code: 'SC' }
+        ]
+      }
+
+      const paymentTx = await PaymentTransactionModel.findAll({
         where: dateFilter,
         attributes: [
           'transactionId',
@@ -48,10 +62,12 @@ export default class PlayerTransactionService extends ServiceBase {
           {
             model: WalletModel,
             as: 'sourceWallet',
-            required: false,
-            // 👇 This line forces a cast to bigint for proper comparison
+            required: true,
             on: Sequelize.where(
-              Sequelize.cast(Sequelize.col('PaymentTransaction.source_wallet_id'), 'bigint'),
+              Sequelize.cast(
+                Sequelize.col('PaymentTransaction.source_wallet_id'),
+                'bigint'
+              ),
               '=',
               Sequelize.col('sourceWallet.id')
             ),
@@ -60,47 +76,112 @@ export default class PlayerTransactionService extends ServiceBase {
               {
                 model: CurrencyModel,
                 as: 'currency',
+                where: currencyFilter,
                 attributes: ['code']
               }
             ]
           }
         ]
       })
-      console.log(transactions,"==========================transaction");
 
-      const modifiedTransactions = transactions.map(tx => {
-        const {
-          transactionId,
-          transactionType,
-          actioneeId,
-          amount,
-          createdAt,
-          updatedAt,
-          sourceWallet,
-          targetWallet,
-          ...rest
-        } = tx.get({ plain: true })
-        // console.log(modifiedTransactions,"==========modified================");
-
-        const currencyCode = sourceWallet?.currency?.code || targetWallet?.currency?.code || 'UNKNOWN'
-
+      const formattedPaymentTx = paymentTx.map(tx => {
+        const plain = tx.get({ plain: true })
         return {
-          ...rest,
-          id: transactionId,
-          player_id: actioneeId,
-          dir: transactionType,
-          currency: "USD",
-          amount,
-          created_at: createdAt,
-          updated_at: updatedAt
+          id: plain.transactionId,
+          player_id: plain.actioneeId,
+          dir: plain.transactionType,
+          currency: plain?.sourceWallet?.currency?.code || 'UNKNOWN',
+          amount: plain.amount,
+          created_at: plain.createdAt,
+          updated_at: plain.updatedAt
         }
       })
 
-      // Always return an array, empty if no transactions
-      return modifiedTransactions
+      const normalTx = await TransactionModel.findAll({
+        where: dateFilter,
+        attributes: [
+          'transactionId',
+          'transactionType',
+          'actioneeId',
+          'amount',
+          'createdAt',
+          'updatedAt',
+          'sourceWalletId',
+          'targetWalletId'
+        ],
+        include: [
+          {
+            model: WalletModel,
+            as: 'sourceWallet',
+            required: false,
+            on: Sequelize.where(
+              Sequelize.cast(
+                Sequelize.col('Transaction.source_wallet_id'),
+                'bigint'
+              ),
+              '=',
+              Sequelize.col('sourceWallet.id')
+            ),
+            attributes: [['id', 'walletId']],
+            include: [
+              {
+                model: CurrencyModel,
+                as: 'currency',
+                where: currencyFilter,
+                attributes: ['code']
+              }
+            ]
+          },
+          {
+            model: WalletModel,
+            as: 'targetWallet',
+            required: false,
+            on: Sequelize.where(
+              Sequelize.cast(
+                Sequelize.col('Transaction.target_wallet_id'),
+                'bigint'
+              ),
+              '=',
+              Sequelize.col('targetWallet.id')
+            ),
+            attributes: [['id', 'walletId']],
+            include: [
+              {
+                model: CurrencyModel,
+                as: 'currency',
+                where: currencyFilter,
+                attributes: ['code']
+              }
+            ]
+          }
+        ]
+      })
+
+      const formattedNormalTx = normalTx.map(tx => {
+        const plain = tx.get({ plain: true })
+
+        const currency =
+          plain?.sourceWallet?.currency?.code ||
+          plain?.targetWallet?.currency?.code ||
+          'UNKNOWN'
+
+        return {
+          id: plain.transactionId,
+          player_id: plain.actioneeId,
+          dir: plain.transactionType,
+          currency: "USD",
+          amount: plain.amount,
+          created_at: plain.createdAt,
+          updated_at: plain.updatedAt
+        }
+      })
+
+      return [
+        ...formattedPaymentTx,
+        ...formattedNormalTx
+      ]
     } catch (error) {
       console.error('Error fetching transactions:', error)
-      // Return empty array on error to ensure HTTP 200
       return []
     }
   }

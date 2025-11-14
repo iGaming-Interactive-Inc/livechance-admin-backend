@@ -177,7 +177,7 @@ crmRoutes
   .get(
     contextMiddleware(),
     requestValidationMiddleware(),
-    // authenticationMiddleWare,
+    authenticationMiddleWare,
     CrmController.playerRegistration,
     responseValidationMiddleware()
   )
@@ -187,7 +187,7 @@ crmRoutes
   .get(
     contextMiddleware(),
     requestValidationMiddleware(),
-    // authenticationMiddleWare,
+    authenticationMiddleWare,
     CrmController.playerTransaction,
     responseValidationMiddleware()
   )
@@ -197,7 +197,7 @@ crmRoutes
   .get(
     contextMiddleware(),
     requestValidationMiddleware(),
-    // authenticationMiddleWare,
+    authenticationMiddleWare,
     CrmController.login,
     responseValidationMiddleware()
   )
@@ -207,7 +207,7 @@ crmRoutes
   .get(
     contextMiddleware(),
     requestValidationMiddleware(),
-    // authenticationMiddleWare,
+    authenticationMiddleWare,
     CrmController.casinoGameActivity,
     responseValidationMiddleware()
   )
@@ -217,7 +217,7 @@ crmRoutes
   .get(
     contextMiddleware(),
     requestValidationMiddleware(),
-    // authenticationMiddleWare,
+    authenticationMiddleWare,
     CrmController.wallets,
     responseValidationMiddleware()
   )
@@ -227,7 +227,7 @@ crmRoutes
   .get(
     contextMiddleware(),
     requestValidationMiddleware(),
-    // authenticationMiddleWare,
+    authenticationMiddleWare,
     CrmController.contacts,
     responseValidationMiddleware()
   )
@@ -237,7 +237,7 @@ crmRoutes
   .get(
     contextMiddleware(),
     requestValidationMiddleware(),
-    // authenticationMiddleWare,
+    authenticationMiddleWare,
     CrmController.bonusList,
     responseValidationMiddleware()
   )
@@ -247,8 +247,18 @@ crmRoutes
   .get(
     contextMiddleware(),
     requestValidationMiddleware(),
-    // authenticationMiddleWare,
+    authenticationMiddleWare,
     CrmController.bonusAssignment,
+    responseValidationMiddleware()
+  )
+
+crmRoutes
+  .route('/login-intarget')
+  .post(
+    contextMiddleware(true),
+    requestValidationMiddleware(),
+    // authenticationMiddleWare,
+    CrmController.loginIntarget,
     responseValidationMiddleware()
   )
 

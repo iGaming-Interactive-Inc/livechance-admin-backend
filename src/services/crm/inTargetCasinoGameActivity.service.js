@@ -36,24 +36,50 @@ export default class CasinoGameActivityService extends ServiceBase {
     } = this.context
 
     try {
-      const dateFilter = (from && to) ? {
-        created_at: {
-          [Op.gte]: new Date(from),
-          [Op.lt]: new Date(to)
-        }
-      } : {}
+      const dateFilter = (from && to)
+        ? {
+            created_at: {
+              [Op.gte]: new Date(from),
+              [Op.lt]: new Date(to)
+            }
+          }
+        : {}
 
-      // Casino WIN transactions
+
+      const currencyFilter = {
+        [Op.or]: [
+          { id: 1 },
+          { code: 'SC' }
+        ]
+      }
+
       const casinoTransactions = await CasinoTransactionModel.findAll({
         where: { ...dateFilter, actionType: 'WIN' },
-        attributes: ['gameId', 'actioneeId', 'providerExtraData', 'amount', 'roundId', 'actionType', 'createdAt', 'updatedAt'],
+        attributes: [
+          'gameId',
+          'actioneeId',
+          'providerExtraData',
+          'amount',
+          'roundId',
+          'actionType',
+          'createdAt',
+          'updatedAt'
+        ],
         include: [
-          { model: CurrencyModel, as: 'currency', attributes: ['code'] },
-          { model: CasinoGameModel, as: 'casinoGame', attributes: ['gameName'] }
+          {
+            model: CurrencyModel,
+            as: 'currency',
+            attributes: ['code'],
+            where: currencyFilter
+          },
+          {
+            model: CasinoGameModel,
+            as: 'casinoGame',
+            attributes: ['gameName']
+          }
         ]
       })
 
-      // Casino BET transactions
       const casinoBetTransactions = await CasinoTransactionModel.findAll({
         where: { ...dateFilter, actionType: 'BET' },
         attributes: ['amount']
@@ -76,27 +102,95 @@ export default class CasinoGameActivityService extends ServiceBase {
         }
       })
 
-      // Helper function to map generic game bets
-      const mapGameBets = (bets, userIdField = 'userId') => bets.map(game => ({
-        game_code: game.gameId,
-        player_id: game[userIdField],
-        currency: game.currency?.code || 'UNKNOWN',
-        game_name: game.game?.name || null,
-        bet_amount: game.betAmount,
-        win_count: game.result === 'won' ? 1 : 0,
-        bet_count: 1,
-        win_amount: game.winningAmount,
-        session_id: game.sessionId,
-        created_at: game.createdAt,
-        updated_at: game.updatedAt,
-        result: game.result
-      }))
+      const mapGameBets = (bets, userIdField = 'userId') =>
+        bets.map(game => ({
+          game_code: game.gameId,
+          player_id: game[userIdField],
+          currency: game.currency?.code || 'UNKNOWN',
+          game_name: game.game?.name || null,
+          bet_amount: game.betAmount,
+          win_count: game.result === 'won' ? 1 : 0,
+          bet_count: 1,
+          win_amount: game.winningAmount,
+          session_id: game.sessionId,
+          created_at: game.createdAt,
+          updated_at: game.updatedAt
+        }))
 
-      const mappedBlackjackGames = mapGameBets(await BlackJackGameBetModel.findAll({ where: dateFilter, include: [{ model: CurrencyModel, as: 'currency', attributes: ['code'] }, { model: GamesModel, as: 'game', attributes: ['name'] }] }))
-      const mappedCrashGame = mapGameBets(await CrashGameBetModel.findAll({ where: dateFilter, include: [{ model: CurrencyModel, as: 'currency', attributes: ['code'] }, { model: GamesModel, as: 'game', attributes: ['name'] }] }))
-      const mappedDiceGames = mapGameBets(await DiceGameBetModel.findAll({ where: dateFilter, include: [{ model: CurrencyModel, as: 'currency', attributes: ['code'] }, { model: GamesModel, as: 'game', attributes: ['name'] }] }))
-      const mappedRouletteGame = mapGameBets(await RouletteGameBetModel.findAll({ where: dateFilter, include: [{ model: CurrencyModel, as: 'currency', attributes: ['code'] }, { model: GamesModel, as: 'game', attributes: ['name'] }] }))
-      const mappedAtomicRouletteGame = mapGameBets(await AtomicRouletteBetModel.findAll({ where: dateFilter, include: [{ model: CurrencyModel, as: 'currency', attributes: ['code'] }, { model: GamesModel, as: 'game', attributes: ['name'] }] }))
+      const mappedBlackjackGames = mapGameBets(
+        await BlackJackGameBetModel.findAll({
+          where: dateFilter,
+          include: [
+            {
+              model: CurrencyModel,
+              as: 'currency',
+              attributes: ['code'],
+              where: currencyFilter
+            },
+            { model: GamesModel, as: 'game', attributes: ['name'] }
+          ]
+        })
+      )
+
+      const mappedCrashGame = mapGameBets(
+        await CrashGameBetModel.findAll({
+          where: dateFilter,
+          include: [
+            {
+              model: CurrencyModel,
+              as: 'currency',
+              attributes: ['code'],
+              where: currencyFilter
+            },
+            { model: GamesModel, as: 'game', attributes: ['name'] }
+          ]
+        })
+      )
+
+      const mappedDiceGames = mapGameBets(
+        await DiceGameBetModel.findAll({
+          where: dateFilter,
+          include: [
+            {
+              model: CurrencyModel,
+              as: 'currency',
+              attributes: ['code'],
+              where: currencyFilter
+            },
+            { model: GamesModel, as: 'game', attributes: ['name'] }
+          ]
+        })
+      )
+
+      const mappedRouletteGame = mapGameBets(
+        await RouletteGameBetModel.findAll({
+          where: dateFilter,
+          include: [
+            {
+              model: CurrencyModel,
+              as: 'currency',
+              attributes: ['code'],
+              where: currencyFilter
+            },
+            { model: GamesModel, as: 'game', attributes: ['name'] }
+          ]
+        })
+      )
+
+      const mappedAtomicRouletteGame = mapGameBets(
+        await AtomicRouletteBetModel.findAll({
+          where: dateFilter,
+          include: [
+            {
+              model: CurrencyModel,
+              as: 'currency',
+              attributes: ['code'],
+              where: currencyFilter
+            },
+            { model: GamesModel, as: 'game', attributes: ['name'] }
+          ]
+        })
+      )
 
       const combinedData = [
         ...combinedMappedTransactions,
@@ -106,11 +200,15 @@ export default class CasinoGameActivityService extends ServiceBase {
         ...mappedRouletteGame,
         ...mappedAtomicRouletteGame
       ]
+      const finalData = combinedData.map(t => ({
+        ...t,
+        currency: "USD"
+      }))
 
-      return combinedData // Will return empty array if no records found
+      return finalData
     } catch (error) {
       console.error('Error fetching casino game activity:', error)
-      return [] // Return empty array on error
+      return []
     }
   }
 }

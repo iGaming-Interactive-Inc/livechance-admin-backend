@@ -10,7 +10,7 @@ export default class BonusAssignmentService extends ServiceBase {
     try {
       const bonusAssignments = await UserBonusModel.findAll({
         where: {
-          status: BONUS_STATUS.CLAIMED,
+          status: BONUS_STATUS.ACTIVE,
         },
         attributes: [
           'id',

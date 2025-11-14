@@ -42,7 +42,12 @@ export default class WalletService extends ServiceBase {
           [Op.lt]: new Date(to)
         }
       } : {}
-
+      const currencyFilter = {
+        [Op.or]: [
+          { id: 1 },     // currency_id = 1
+          { code: 'SC' } // currency.code = 'SC'
+        ]
+      }
       const wallets = await WalletModel.findAll({
         where: dateFilter,
         attributes: [
@@ -57,7 +62,8 @@ export default class WalletService extends ServiceBase {
           {
             model: CurrencyModel,
             as: 'currency',
-            attributes: ['code']
+            where: currencyFilter,
+            attributes: ['code'],
           }
         ]
       })
@@ -79,7 +85,7 @@ export default class WalletService extends ServiceBase {
           id: walletId,
           player_id: ownerId,
           balance: amount,
-          currency: currency?.code || 'UNKNOWN',
+          currency: "USD",
           created_at: createdAt,
           updated_at: updatedAt,
           type: 'Real'
