@@ -590,3 +590,11 @@ export const NotFoundErrorType = {
   description: 'Requested Data not found',
   errorCode: 3069
 }
+
+export const RoleNotAssignedError = {
+  name: 'RoleNotAssignedError',
+  statusCode: StatusCodes.NOT_FOUND,
+  isOperational: true,
+  description: 'Admin has no role assigned',
+  errorCode: 3070
+}
