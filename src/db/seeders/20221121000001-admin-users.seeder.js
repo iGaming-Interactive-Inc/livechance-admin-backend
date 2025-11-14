@@ -14,7 +14,7 @@ export default ({
         user_name: 'superadmin',
         email: 'admin@livechance.com',
         admin_role_id: 1,
-        encrypted_password: '$2a$12$aaz263q8gQhfxcKisnsc0u.2h2aaaJ2nkWh3mlYCHAFSDu/v/FWOq',
+        encrypted_password: '$2a$15$XQBkFYeaGGWieKXNEqe5S./sQJG.7IKDMXxdhypLfSyS2ZjbOiQKe',
         active: true,
         created_at: new Date(),
         updated_at: new Date()
