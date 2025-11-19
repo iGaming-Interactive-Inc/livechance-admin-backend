@@ -1,6 +1,6 @@
 'use strict'
 
-import { DEFAULT_GAME_ID, USER_TYPES } from '../../libs/constants'
+import { DEFAULT_GAME_ID } from '../../libs/constants'
 
 export default (sequelize, DataTypes) => {
   const Transaction = sequelize.define('Transaction', {
@@ -79,6 +79,10 @@ export default (sequelize, DataTypes) => {
     },
     tipHouseEdge: {
       type: DataTypes.DOUBLE,
+      allowNull: true
+    },
+    currencyId: {
+      type: DataTypes.BIGINT,
       allowNull: true
     }
   }, {

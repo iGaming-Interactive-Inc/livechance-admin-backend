@@ -32,7 +32,9 @@ export default class UploadVideoToS3Service extends ServiceBase {
     const { videoFile, meetingName, userId, meetingId, rating } = this.args
 
     const bucketName = config.get('aws.s3.stream_bucket_name')
+    console.log('✌️bucketName --->', bucketName)
     const fileKey = `input/${meetingName}_${uuid()}`.replace(/\s/g, '')
+    console.log('✌️fileKey --->', fileKey)
 
     AWS.config.update({
       accessKeyId: config.get('aws.s3.access_key_id'),
@@ -51,6 +53,7 @@ export default class UploadVideoToS3Service extends ServiceBase {
       Key: fileKey,
       ContentType: videoFile.mimetype
     }).promise()
+    console.log('✌️createRes --->', createRes)
 
     const uploadId = createRes.UploadId
     const partSize = 200 * 1024 * 1024 // 200 MB
@@ -110,6 +113,7 @@ export default class UploadVideoToS3Service extends ServiceBase {
         message: 'File uploaded successfully using multipart upload'
       }
     } catch (error) {
+      console.log('✌️error --->', error)
       // Abort upload if anything fails
       await s3.abortMultipartUpload({
         Bucket: bucketName,
