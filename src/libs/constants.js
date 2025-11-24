@@ -120,7 +120,17 @@ export const DEFAULT_GAME_ID = {
   DICE: 2,
   BLACKJACK: 3,
   ROULETTE: 4,
-  ATOMIC_ROULETTE: 5
+  ATOMIC_ROULETTE: 5,
+  KENO: 6,
+  LIMBO: 7,
+  MINES: 8,
+  POKER: 9,
+  DIAMOND: 10,
+  BACCARAT: 11,
+  COIN_FLIP: 12,
+  HILO: 13,
+  PLINKO: 14,
+  WHEEL: 15
 }
 
 export const USER_TYPES = {
@@ -171,7 +181,7 @@ export const BONUS_TYPES = {
   REFERRAL: 'referral',
   OTHER: 'other',
   CASHBACK: 'cashback',
-  FESTIVE: 'festive',
+  FESTIVE: 'festive'
 }
 
 export const SETTLEMENT_STATUS = {
