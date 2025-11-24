@@ -39,7 +39,7 @@ const user = {
     twoFactorEnabled: { type: 'boolean' },
     referralCode: { type: ['string', 'null'] },
     referrerCode: { type: ['string', 'null'] },
-    sumsubKycStatus: { type: ['string', 'null'] },
+    sumsubKycStatus: { type: ['object', 'null'] },
     createdAt: { type: 'string', format: 'date-time' },
     updatedAt: { type: 'string', format: 'date-time' },
     lastLogin: { type: ['string', 'null'], format: 'date-time' },

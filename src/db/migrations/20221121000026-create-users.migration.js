@@ -211,7 +211,6 @@ export default ({
         type: DataTypes.STRING,
         allowNull: true,
         field: 'sumsub_kyc_status'
-
       },
       applicantId: {
         type: DataTypes.STRING,
