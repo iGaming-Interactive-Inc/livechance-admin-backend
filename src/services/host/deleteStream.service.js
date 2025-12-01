@@ -83,7 +83,8 @@ export default class DeleteStreamService extends ServiceBase {
       //  await axios.post(`${config.get('user_backend_app_url')}/api/v1/user-host/delete-stream`, {
       //   userId: userDetails.id
       //  })
-      await axios.post('http://34.196.211.121:8004/api/v1/user-host/delete-stream', {
+
+      await axios.post(`${config.get('user_backend_app_url')}/api/v1/user-host/delete-stream`, {
         userId: userDetails.id
       })
       return {
