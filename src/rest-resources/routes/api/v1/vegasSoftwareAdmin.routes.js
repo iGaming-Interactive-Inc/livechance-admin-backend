@@ -81,6 +81,17 @@ vegasSoftwareAdminRoutes
     responseValidationMiddleware()
   )
 
+// Update casino game status (enable/disable)
+vegasSoftwareAdminRoutes
+  .route('/update-casino-game-status')
+  .put(
+    contextMiddleware(true),
+    authenticationMiddleWare,
+    requestValidationMiddleware(),
+    VegasSoftwareAdminController.updateCasinoGameStatus,
+    responseValidationMiddleware()
+  )
+
 vegasSoftwareAdminRoutes
   .route('/casino-transactions')
   .get(

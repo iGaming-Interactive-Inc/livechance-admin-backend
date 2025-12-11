@@ -1,5 +1,7 @@
 import { sendResponse } from '../../helpers/response.helpers'
 import CreateSweepPackageService from '../../services/sweepPackage/createSweepPackage.service'
+import GetAllSweepPackagesService from '../../services/sweepPackage/getAllSweepPackage.service'
+import UpdateSweepPackageService from '../../services/sweepPackage/updateSweepPackage.service'
 /**
  * Admin Controller for handling all the request of /admin path
  *
@@ -25,4 +27,26 @@ export default class sweepPackageController {
     }
   }
 
+  static async getAllSweepPackages (req, res, next) {
+    try {
+      const { result, successful, errors } = await GetAllSweepPackagesService.execute(
+        req.query,
+        req.context
+      )
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  static async updateSweepPackage (req, res, next) {
+    console.log('✌️req --->', req)
+    try {
+      const { result, successful, errors } = await UpdateSweepPackageService.execute(req.body, req.context)
+
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
+    }
+  }
 }
