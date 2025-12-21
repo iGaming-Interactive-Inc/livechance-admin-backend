@@ -1,0 +1,37 @@
+{
+  "$id": "/moderation/start",
+  "title": "Start Moderation Schema",
+  "type": "object",
+  "properties": {
+    "roomId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "ZEGO stream room ID"
+    },
+    "eventId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "Event identifier for tracking"
+    },
+    "callbackUrls": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "string",
+          "format": "uri",
+          "description": "Webhook URL for content flagging results"
+        },
+        "status": {
+          "type": "string",
+          "format": "uri",
+          "description": "Webhook URL for task status updates"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": ["roomId", "eventId"],
+  "additionalProperties": false
+}

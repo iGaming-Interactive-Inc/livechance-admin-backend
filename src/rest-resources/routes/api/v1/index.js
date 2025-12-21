@@ -31,6 +31,7 @@ import providerRoutes from './provider.routes'
 import betterStackRoutes from './betterStack.route'
 import sweepPackageRoutes from './sweepPackage.routes'
 import vegasSoftwareAdminRoutes from './vegasSoftwareAdmin.routes'
+import moderationRoutes from './moderation.routes'
 
 const v1Router = express.Router()
 
@@ -66,4 +67,5 @@ v1Router.use('/provider', providerRoutes)
 v1Router.use('/betterStack', betterStackRoutes)
 v1Router.use('/sweep-packages', sweepPackageRoutes)
 v1Router.use('/vegas-software', vegasSoftwareAdminRoutes)
+v1Router.use('/moderation', moderationRoutes)
 export default v1Router

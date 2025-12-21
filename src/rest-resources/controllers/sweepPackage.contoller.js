@@ -40,7 +40,6 @@ export default class sweepPackageController {
   }
 
   static async updateSweepPackage (req, res, next) {
-    console.log('✌️req --->', req)
     try {
       const { result, successful, errors } = await UpdateSweepPackageService.execute(req.body, req.context)
 

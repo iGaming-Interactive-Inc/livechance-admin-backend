@@ -1,0 +1,15 @@
+{
+  "$id": "/moderation/stop",
+  "title": "Stop Moderation Schema",
+  "type": "object",
+  "properties": {
+    "taskId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "ZEGO task ID returned from start"
+    }
+  },
+  "required": ["taskId"],
+  "additionalProperties": false
+}

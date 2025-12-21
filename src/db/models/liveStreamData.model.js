@@ -80,6 +80,11 @@ export default (sequelize, DataTypes) => {
       allowNull: true,
       field: 'more_details'
     },
+    zegoModerationTaskId: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      comment: 'ZEGOCLOUD moderation task ID for this stream'
+    },
     createdAt: {
       type: DataTypes.DATE,
       allowNull: true
