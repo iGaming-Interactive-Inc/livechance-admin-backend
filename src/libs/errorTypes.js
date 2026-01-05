@@ -598,3 +598,11 @@ export const RoleNotAssignedError = {
   description: 'Admin has no role assigned',
   errorCode: 3070
 }
+
+export const NoTequityGamesFound = {
+  name: 'NoTequityGamesFound',
+  statusCode: StatusCodes.NOT_FOUND,
+  isOperational: true,
+  description: 'No games found from Tequity Originals API.',
+  errorCode: 3071
+}
