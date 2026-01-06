@@ -7,21 +7,24 @@ const schema = {
     gameId: { type: 'string' },
     minBet: {
       type: 'object',
-      properties: {
-        USD: { type: 'string' }
-      }
+      patternProperties: {
+        '^[A-Z]+$': { type: 'string' }
+      },
+      additionalProperties: false
     },
     maxBet: {
       type: 'object',
-      properties: {
-        USD: { type: 'string' }
-      }
+      patternProperties: {
+        '^[A-Z]+$': { type: 'string' }
+      },
+      additionalProperties: false
     },
     maxProfit: {
       type: 'object',
-      properties: {
-        USD: { type: 'string' }
-      }
+      patternProperties: {
+        '^[A-Z]+$': { type: 'string' }
+      },
+      additionalProperties: false
     },
     houseEdge: { type: 'number' },
     minOdds: { type: 'number' },
@@ -29,7 +32,8 @@ const schema = {
     maxOdds: { type: 'number' },
     minAutoRate: { type: 'number' },
     maxNumberOfAutoBets: { type: 'number' }
-  }
+  },
+  additionalProperties: true
 }
 
 const constraints = ajv.compile(schema)
@@ -46,16 +50,9 @@ export default class UpdateGameSettingService extends ServiceBase {
     } = this.context
 
     const gameObj = {
-      gameId: this.args.gameId,
-      minBet: {
-        USD: this.args.minBet.USD
-      },
-      maxBet: {
-        USD: this.args.maxBet.USD
-      },
-      maxProfit: {
-        USD: this.args.maxProfit.USD
-      },
+      minBet: this.args.minBet,
+      maxBet: this.args.maxBet,
+      maxProfit: this.args.maxProfit,
       houseEdge: this.args.houseEdge,
       minOdds: this.args.minOdds,
       maxOdds: this.args.maxOdds,
@@ -63,20 +60,27 @@ export default class UpdateGameSettingService extends ServiceBase {
       maxNumberOfAutoBets: this.args.maxNumberOfAutoBets,
       tipHouseEdge: this.args.tipHouseEdge
     }
-    const newGameSetting = await GameSettingModel.update(gameObj, {
-      where: { gameId: gameObj.gameId },
+
+    const [affectedCount] = await GameSettingModel.update(gameObj, {
+      where: { gameId: this.args.gameId },
       individualHooks: true,
       transaction: sequelizeTransaction
     })
 
-    if (!newGameSetting) {
+    if (affectedCount === 0) {
       return this.addError(
-        'SomethingWentWrongErrorType',
-        `gameSettingId: ${this.args.id}`
+        'RecordNotFoundErrorType',
+        `Game setting not found for gameId: ${this.args.gameId}`
       )
     }
+
+    const updatedGameSetting = await GameSettingModel.findOne({
+      where: { gameId: this.args.gameId },
+      transaction: sequelizeTransaction
+    })
+
     return {
-      gameSetting: newGameSetting,
+      gameSetting: updatedGameSetting,
       message: 'Game setting updated successfully'
     }
   }
