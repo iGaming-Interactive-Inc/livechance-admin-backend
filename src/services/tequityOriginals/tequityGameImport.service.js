@@ -62,7 +62,7 @@ export default class TequityGameImportService extends ServiceBase {
       console.log(`Found ${games.length} games to import under provider 'tequity'`)
 
       // Step 3: Create categories
-      const categories = games.map(game => game.type)
+      const categories = ['tequity_originals']
       const uniqueCategories = [...new Set(categories)]
       await this.createCategory(uniqueCategories)
 
@@ -77,7 +77,7 @@ export default class TequityGameImportService extends ServiceBase {
           })
 
           if (!checkGameExist) {
-            await this.createGame(game)
+            await this.createGame(game, tequityOriginalsAggregator)
             this.importStats.newGames++
           }
           // else {
@@ -261,7 +261,7 @@ export default class TequityGameImportService extends ServiceBase {
   /**
    * Create new game in database
    */
-  async createGame (game) {
+  async createGame (game, tequityOriginalsAggregator) {
     try {
       const gameId = await this.context.sequelize.models.CasinoGame.count() + 1
 
@@ -274,7 +274,7 @@ export default class TequityGameImportService extends ServiceBase {
 
       const categoryId = await this.context.sequelize.models.GameCategory.findOne({
         where: {
-          gameCategory: { [Op.eq]: game.type || 'slot' }
+          gameCategory: 'tequity_originals'
         }
       })
 
@@ -285,6 +285,7 @@ export default class TequityGameImportService extends ServiceBase {
         gameCode: game.game,
         providerId: providerId ? providerId.id : null,
         gameCategoryId: categoryId ? categoryId.id : null,
+        gameAggregatorId: tequityOriginalsAggregator ? tequityOriginalsAggregator.id : null,
         thumbnail: null, // Tequity doesn't provide thumbnails in this API
         description: null, // Tequity doesn't provide descriptions in this API
         status: 1, // Default to active
