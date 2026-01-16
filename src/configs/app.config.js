@@ -401,6 +401,45 @@ const config = convict({
     format: String,
     default: 'game_engine_request_validation_security_key',
     env: 'GAME_ENGINE_REQUEST_VALIDATION_SECURITY_KEY'
+  },
+
+  iBankroll: {
+    enabled: {
+      doc: 'Enable iBankroll Kafka integration',
+      format: Boolean,
+      default: false,
+      env: 'KAFKA_ENABLED'
+    },
+    brokers: {
+      doc: 'Kafka broker URLs (comma-separated)',
+      format: String,
+      default: '',
+      env: 'KAFKA_BROKERS'
+    },
+    clientName: {
+      doc: 'Kafka client name',
+      format: String,
+      default: 'client-livechance',
+      env: 'KAFKA_CLIENT_NAME'
+    },
+    username: {
+      doc: 'Kafka SASL username',
+      format: String,
+      default: '',
+      env: 'KAFKA_USERNAME'
+    },
+    password: {
+      doc: 'Kafka SASL password',
+      format: String,
+      default: '',
+      env: 'KAFKA_PASSWORD'
+    },
+    environment: {
+      doc: 'iBankroll environment (sandbox/production)',
+      format: ['sandbox', 'production'],
+      default: 'sandbox',
+      env: 'KAFKA_ENVIRONMENT'
+    }
   }
 
 })

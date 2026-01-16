@@ -1,0 +1,140 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "/iBankroll/casino-bet",
+  "title": "Casino Bet Message",
+  "description": "Schema for iBankroll casino bet messages published to Kafka",
+  "type": "object",
+  "required": [
+    "bet_id",
+    "id",
+    "user_id",
+    "username",
+    "amount",
+    "payout",
+    "currency",
+    "timestamp",
+    "game_name",
+    "provider",
+    "game_type"
+  ],
+  "properties": {
+    "bet_id": {
+      "type": "string",
+      "description": "Round ID - reused for all transactions in the same round (e.g., free spins, cascades)",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "id": {
+      "type": "string",
+      "description": "Transaction UUID - globally unique, never reused",
+      "format": "uuid"
+    },
+    "user_id": {
+      "type": "integer",
+      "description": "Internal user ID",
+      "minimum": 1
+    },
+    "username": {
+      "type": "string",
+      "description": "User's username",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "amount": {
+      "type": "number",
+      "description": "Bet amount in the specified currency (0 for free spins)",
+      "minimum": 0
+    },
+    "payout": {
+      "type": "number",
+      "description": "Payout amount in the specified currency (0 for losses)",
+      "minimum": 0
+    },
+    "currency": {
+      "type": "string",
+      "description": "Currency code (ISO 4217)",
+      "pattern": "^[A-Z]{3}$",
+      "examples": ["USD", "EUR", "GBP"]
+    },
+    "timestamp": {
+      "type": "integer",
+      "description": "Unix timestamp in seconds (not milliseconds)",
+      "minimum": 0
+    },
+    "game_name": {
+      "type": "string",
+      "description": "Name of the casino game",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "provider": {
+      "type": "string",
+      "description": "Game provider name",
+      "enum": ["AtomicRoulette", "TequityGames", "VegasSoftware"],
+      "examples": ["AtomicRoulette", "TequityGames", "VegasSoftware"]
+    },
+    "game_type": {
+      "type": "string",
+      "description": "Type of casino game",
+      "minLength": 1,
+      "maxLength": 100,
+      "examples": ["roulette", "slots", "blackjack", "crash", "mines"]
+    },
+    "session_id": {
+      "type": "string",
+      "description": "Optional session identifier",
+      "maxLength": 255
+    },
+    "ip_address": {
+      "type": "string",
+      "description": "User's IP address",
+      "oneOf": [
+        { "format": "ipv4" },
+        { "format": "ipv6" }
+      ]
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata for enrichment",
+      "properties": {
+        "provider_response": {
+          "type": "object",
+          "description": "Original provider response data"
+        },
+        "transaction_ids": {
+          "type": "array",
+          "description": "Array of all transaction UUIDs in this round (for aggregated bets)",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "win_breakdown": {
+          "type": "object",
+          "description": "Detailed win breakdown (e.g., free spins, cascades)",
+          "additionalProperties": true
+        },
+        "cashout_multiplier": {
+          "type": "number",
+          "description": "Cashout multiplier for crash/plinko games",
+          "minimum": 0
+        },
+        "round_closed": {
+          "type": "boolean",
+          "description": "Whether the round is closed (for multi-transaction rounds)"
+        },
+        "is_free_spin": {
+          "type": "boolean",
+          "description": "Whether this is a free spin transaction"
+        },
+        "free_spins_remaining": {
+          "type": "integer",
+          "description": "Number of free spins remaining",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}
