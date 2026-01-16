@@ -3,7 +3,7 @@ import Logger from '../../libs/logger'
 import ServiceBase from '../../libs/serviceBase'
 
 class StartModerationService extends ServiceBase {
-  async run() {
+  async run () {
     const { roomId, eventId, callbackUrls } = this.context
 
     try {
@@ -54,11 +54,10 @@ class StartModerationService extends ServiceBase {
         code: error.code
       })
 
-      throw {
-        code: 'START_MODERATION_ERROR',
-        message: 'Failed to start content moderation',
-        details: error.message || error
-      }
+      const err = new Error('Failed to start content moderation')
+      err.code = 'START_MODERATION_ERROR'
+      err.details = error.message || error
+      throw err
     }
   }
 }

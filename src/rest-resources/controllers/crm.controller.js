@@ -255,7 +255,7 @@ export default class CrmController {
     }
   }
 
-    /**
+  /**
     * Controller method to handle the request for /schedule-mail
     *
     * @static
@@ -273,7 +273,7 @@ export default class CrmController {
     }
   }
 
-      /**
+  /**
     * Controller method to handle the request for /schedule-mail
     *
     * @static

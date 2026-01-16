@@ -1,6 +1,6 @@
 'use strict'
 
-export async function up(queryInterface) {
+export async function up (queryInterface) {
   await queryInterface.bulkInsert(
     { tableName: 'ratings', schema: 'public' },
     [
@@ -29,6 +29,6 @@ export async function up(queryInterface) {
   )
 }
 
-export async function down(queryInterface) {
+export async function down (queryInterface) {
   await queryInterface.bulkDelete({ tableName: 'ratings', schema: 'public' }, null, {})
 }

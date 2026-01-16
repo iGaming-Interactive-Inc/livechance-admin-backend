@@ -1,5 +1,5 @@
 export default {
-  async up(queryInterface, Sequelize) {
+  async up (queryInterface, Sequelize) {
     // Rename the column
     await queryInterface.renameColumn(
       { tableName: 'live_stream_metadata', schema: 'public' },
@@ -24,7 +24,7 @@ export default {
     )
   },
 
-  async down(queryInterface, Sequelize) {
+  async down (queryInterface, Sequelize) {
     // Remove foreign key constraint
     await queryInterface.removeConstraint(
       { tableName: 'live_stream_metadata', schema: 'public' },

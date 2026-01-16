@@ -1,5 +1,5 @@
 export default {
-  async up(queryInterface, Sequelize) {
+  async up (queryInterface, Sequelize) {
     // Drop the `host_id` column from the `chat` table
     await queryInterface.removeColumn(
       { tableName: 'chat', schema: 'public' },
@@ -7,7 +7,7 @@ export default {
     )
   },
 
-  async down(queryInterface, Sequelize) {
+  async down (queryInterface, Sequelize) {
     // Re-add the `host_id` column in case of rollback
     await queryInterface.addColumn(
       { tableName: 'chat', schema: 'public' },

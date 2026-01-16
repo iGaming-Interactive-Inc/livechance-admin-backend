@@ -1,7 +1,7 @@
 'use strict'
 
 export default {
-  async up(queryInterface, DataTypes) {
+  async up (queryInterface, DataTypes) {
     await queryInterface.addColumn(
       { tableName: 'live_stream_metadata', schema: 'public' },
       'rating_id',
@@ -21,7 +21,7 @@ export default {
     )
   },
 
-  async down(queryInterface) {
+  async down (queryInterface) {
     await queryInterface.removeColumn(
       { tableName: 'live_stream_metadata', schema: 'public' },
       'rating_id'

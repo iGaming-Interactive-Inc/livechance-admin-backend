@@ -50,5 +50,10 @@
 	"Host not found.": "Host not found.",
 	"HostTipSettleErrorType": "HostTipSettleErrorType",
 	"host has no tip amount to settle": "host has no tip amount to settle",
-	"UriParameterError": "UriParameterError"
+	"UriParameterError": "UriParameterError",
+	"IBankrollPublishError": "IBankrollPublishError",
+	"Failed to publish casino bet: bet_id must be a non-empty string (roundId)": "Failed to publish casino bet: bet_id must be a non-empty string (roundId)",
+	"Failed to publish casino bet: User not found: 101": "Failed to publish casino bet: User not found: 101",
+	"Failed to publish user whitelist: User whitelist message validation failed": "Failed to publish user whitelist: User whitelist message validation failed",
+	"Failed to aggregate casino bets: id must be a valid UUID v4 (transactionId)": "Failed to aggregate casino bets: id must be a valid UUID v4 (transactionId)"
 }

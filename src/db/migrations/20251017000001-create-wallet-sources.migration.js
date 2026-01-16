@@ -1,6 +1,6 @@
 'use strict'
 
-export async function up(queryInterface, Sequelize) {
+export async function up (queryInterface, Sequelize) {
   await queryInterface.createTable(
     { tableName: 'wallet_sources', schema: 'public' },
     {
@@ -129,6 +129,6 @@ export async function up(queryInterface, Sequelize) {
   )
 }
 
-export async function down(queryInterface) {
+export async function down (queryInterface) {
   await queryInterface.dropTable({ tableName: 'wallet_sources', schema: 'public' })
 }

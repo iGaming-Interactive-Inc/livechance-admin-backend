@@ -1,7 +1,7 @@
 'use strict'
 
 export default ({
-  async up(queryInterface, DataTypes) {
+  async up (queryInterface, DataTypes) {
     await queryInterface.createTable('sweep_package', {
       id: {
         allowNull: false,
@@ -79,7 +79,7 @@ export default ({
     })
   },
 
-  async down(queryInterface) {
+  async down (queryInterface) {
     await queryInterface.dropTable('sweep_package', { schema: 'public' })
   }
 })

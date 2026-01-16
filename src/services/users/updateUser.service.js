@@ -15,7 +15,7 @@ const schema = {
       maxLength: 50
     },
     emailVerified: {
-      type:'boolean'
+      type: 'boolean'
     },
     firstName: {
       type: 'string'
@@ -63,8 +63,8 @@ export default class UpdateUserService extends ServiceBase {
 
     this.args.userName = this.args?.userName?.toLowerCase?.()
     this.args.email = this.args?.email?.toLowerCase?.()
-    let country=this.args?.country
-    let emailVerified=this.args?.emailVerified
+    const country = this.args?.country
+    const emailVerified = this.args?.emailVerified
     if (this.args.password) {
       this.args.encryptedPassword = await bcrypt.hash(
         this.args.password,
@@ -72,14 +72,13 @@ export default class UpdateUserService extends ServiceBase {
       )
     }
     const user = await UserModel.update(
-      { emailVerified,country }, // Spread existing args and include toggled emailVerified
+      { emailVerified, country }, // Spread existing args and include toggled emailVerified
       {
         where: { id: this.args.id },
         individualHooks: true,
-        transaction: sequelizeTransaction,
+        transaction: sequelizeTransaction
       }
-    );
-
+    )
 
     const {
       firstName,

@@ -49,7 +49,7 @@ export default class TequityGetStatusService extends ServiceBase {
           name: 'tequity'
         },
         include: [{
-          model: GameAggregatorModel,
+          model: GameAggregatorModel
         }],
         transaction: sequelizeTransaction
       })
@@ -57,12 +57,14 @@ export default class TequityGetStatusService extends ServiceBase {
       const status = {
         configured: !!config.get('tequityOriginals.baseHost'),
         totalGames: tequityGamesCount,
-        provider: tequityProvider ? {
-          id: tequityProvider.id,
-          name: tequityProvider.name,
-          status: tequityProvider.status,
-          aggregator: tequityProvider.gameAggregator?.name
-        } : null,
+        provider: tequityProvider
+          ? {
+              id: tequityProvider.id,
+              name: tequityProvider.name,
+              status: tequityProvider.status,
+              aggregator: tequityProvider.gameAggregator?.name
+            }
+          : null,
         lastSync: null, // Could track this in database
         environment: process.env.NODE_ENV || 'development'
       }

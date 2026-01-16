@@ -1,7 +1,7 @@
 'use strict'
 
 export default ({
-  async up(queryInterface, DataTypes) {
+  async up (queryInterface, DataTypes) {
     await queryInterface.createTable('wallets', {
       id: {
         autoIncrement: true,
@@ -72,20 +72,20 @@ export default ({
         field: 'wallet_id'
       },
       scCoin: {
-      type: DataTypes.JSONB,
-      allowNull: true,
-       defaultValue: {
-        psc: 0,
-        bsc: 0,
-        wsc: 0
+        type: DataTypes.JSONB,
+        allowNull: true,
+        defaultValue: {
+          psc: 0,
+          bsc: 0,
+          wsc: 0
+        },
+        field: 'sc_coin'
       },
-      field: 'sc_coin'
-    },
-    isSweeped: {
-      type: DataTypes.BOOLEAN,
-      defaultValue: false,
-      field: 'is_sweeped'
-    }
+      isSweeped: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        field: 'is_sweeped'
+      }
     }, { schema: 'public' })
 
     await queryInterface.addIndex('wallets', ['currency_id'], {
@@ -96,7 +96,7 @@ export default ({
     })
   },
 
-  async down(queryInterface, DataTypes) {
+  async down (queryInterface, DataTypes) {
     await queryInterface.dropTable('wallets', { schema: 'public' })
   }
 })

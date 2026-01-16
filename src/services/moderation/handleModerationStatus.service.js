@@ -3,7 +3,7 @@ import Logger from '../../libs/logger'
 import ServiceBase from '../../libs/serviceBase'
 
 class HandleModerationStatusService extends ServiceBase {
-  async run() {
+  async run () {
     const { payload } = this.context
 
     try {
@@ -48,11 +48,10 @@ class HandleModerationStatusService extends ServiceBase {
         taskId: this.context.payload?.task_id
       })
 
-      throw {
-        code: 'HANDLE_STATUS_ERROR',
-        message: 'Failed to process moderation status',
-        details: error.message || error
-      }
+      const err = new Error('Failed to process moderation status')
+      err.code = 'HANDLE_STATUS_ERROR'
+      err.details = error.message || error
+      throw err
     }
   }
 }

@@ -97,8 +97,8 @@ export default ({
         defaultValue: DataTypes.UUIDV4,
         allowNull: false,
         field: 'transaction_id'
-      },
-      
+      }
+
     }, { schema: 'public' })
 
     await queryInterface.addIndex(

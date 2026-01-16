@@ -60,7 +60,7 @@ export default (sequelize, DataTypes) => {
         fields: [
           { name: 'message' }
         ]
-      },
+      }
       // {
       //   name: 'index_chat_on_host_id',
       //   fields: [

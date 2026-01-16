@@ -1,4 +1,3 @@
-import { Op } from 'sequelize'
 import ServiceBase from '../../libs/serviceBase'
 
 const schema = {
@@ -37,10 +36,8 @@ export default class GetUserWalletSourcesService extends ServiceBase {
       dbModels: {
         WalletSource: WalletSourceModel,
         Wallet: WalletModel,
-        Bonus: BonusModel,
-        User: UserModel
-       },
-      sequelizeTransaction
+        Bonus: BonusModel
+      }
     } = this.context
 
     const where = { userId }

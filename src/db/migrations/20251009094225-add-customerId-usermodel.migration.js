@@ -1,10 +1,10 @@
-'use strict';
+'use strict'
 
 export default ({
   async up (queryInterface, DataTypes) {
     await queryInterface.addColumn('users', 'customer_id', {
       type: DataTypes.STRING,
-      allowNull: true,
+      allowNull: true
     })
   },
 

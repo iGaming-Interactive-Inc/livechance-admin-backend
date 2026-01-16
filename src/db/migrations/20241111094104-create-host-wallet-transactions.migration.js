@@ -49,7 +49,7 @@ export default ({
       amount: {
         type: DataTypes.DECIMAL(10, 2),
         allowNull: true,
-        field: 'amount',
+        field: 'amount'
       },
       debitTransactionId: {
         type: DataTypes.STRING,

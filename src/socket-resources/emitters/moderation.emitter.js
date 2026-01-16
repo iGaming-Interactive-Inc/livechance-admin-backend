@@ -1,7 +1,7 @@
 import Logger from '../../libs/logger'
 
 class ModerationEmitter {
-  constructor() {
+  constructor () {
     this.io = null
   }
 
@@ -9,7 +9,7 @@ class ModerationEmitter {
    * Initialize Socket.io instance
    * @param {object} socketIO - Socket.io instance
    */
-  setIO(socketIO) {
+  setIO (socketIO) {
     this.io = socketIO
     Logger.info('✅ Moderation emitter initialized with Socket.io')
   }
@@ -18,7 +18,7 @@ class ModerationEmitter {
    * Emit task started event
    * Event: /moderation/task:started
    */
-  notifyTaskStarted(taskId, data) {
+  notifyTaskStarted (taskId, data) {
     try {
       if (!this.io) {
         Logger.warn('⚠️ Socket.io not initialized for task:started')
@@ -44,7 +44,7 @@ class ModerationEmitter {
    * Emit task stopped event
    * Event: /moderation/task:stopped
    */
-  notifyTaskStopped(taskId, data) {
+  notifyTaskStopped (taskId, data) {
     try {
       if (!this.io) {
         Logger.warn('⚠️ Socket.io not initialized for task:stopped')
@@ -70,7 +70,7 @@ class ModerationEmitter {
    * Emit result received event
    * Event: /moderation/result:received
    */
-  notifyResultReceived(resultId, data) {
+  notifyResultReceived (resultId, data) {
     try {
       if (!this.io) {
         Logger.warn('⚠️ Socket.io not initialized for result:received')
@@ -95,7 +95,7 @@ class ModerationEmitter {
    * Emit result escalated event (requires review)
    * Event: /moderation/result:escalated
    */
-  notifyResultEscalated(resultId, data) {
+  notifyResultEscalated (resultId, data) {
     try {
       if (!this.io) {
         Logger.warn('⚠️ Socket.io not initialized for result:escalated')
@@ -121,7 +121,7 @@ class ModerationEmitter {
    * Emit content blocked event (auto-action taken)
    * Event: /moderation/content:blocked
    */
-  notifyContentBlocked(resultId, data) {
+  notifyContentBlocked (resultId, data) {
     try {
       if (!this.io) {
         Logger.warn('⚠️ Socket.io not initialized for content:blocked')
@@ -147,7 +147,7 @@ class ModerationEmitter {
    * Emit action taken event (admin or auto action)
    * Event: /moderation/action:taken
    */
-  notifyActionTaken(actionId, data) {
+  notifyActionTaken (actionId, data) {
     try {
       if (!this.io) {
         Logger.warn('⚠️ Socket.io not initialized for action:taken')
@@ -172,7 +172,7 @@ class ModerationEmitter {
    * Emit task error event
    * Event: /moderation/task:error
    */
-  notifyTaskError(taskId, error, data) {
+  notifyTaskError (taskId, error, data) {
     try {
       if (!this.io) {
         Logger.warn('⚠️ Socket.io not initialized for task:error')
@@ -198,7 +198,7 @@ class ModerationEmitter {
    * Emit generic result event
    * Event: /moderation/result:received (with all details)
    */
-  notifyResultWithDetails(resultId, data) {
+  notifyResultWithDetails (resultId, data) {
     try {
       if (!this.io) {
         Logger.warn('⚠️ Socket.io not initialized for result details')

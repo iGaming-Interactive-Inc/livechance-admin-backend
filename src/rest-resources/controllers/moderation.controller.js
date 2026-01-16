@@ -10,7 +10,7 @@ class ModerationController {
    * Start content moderation session
    * POST /api/v1/moderation/start
    */
-  static async startModeration(req, res, next) {
+  static async startModeration (req, res, next) {
     try {
       const { roomId, eventId } = req.body
       const adminId = req.user?.id
@@ -46,7 +46,7 @@ class ModerationController {
    * Stop content moderation session
    * POST /api/v1/moderation/stop
    */
-  static async stopModeration(req, res, next) {
+  static async stopModeration (req, res, next) {
     try {
       const { taskId } = req.body
 
@@ -70,7 +70,7 @@ class ModerationController {
    * Get active moderation tasks
    * GET /api/v1/moderation/tasks
    */
-  static async getTasks(req, res, next) {
+  static async getTasks (req, res, next) {
     try {
       const { status = 'running', limit = 20, offset = 0 } = req.query
 
@@ -109,7 +109,7 @@ class ModerationController {
    * Get moderation results
    * GET /api/v1/moderation/results
    */
-  static async getResults(req, res, next) {
+  static async getResults (req, res, next) {
     try {
       const { riskLevel, resultType, limit = 20, offset = 0 } = req.query
 
@@ -155,7 +155,7 @@ class ModerationController {
    * Webhook: Receive moderation results from ZEGOCLOUD
    * POST /webhooks/moderation/result
    */
-  static async handleResultCallback(req, res, next) {
+  static async handleResultCallback (req, res, next) {
     try {
       const signature = req.get('X-Zego-Signature')
       const payload = req.body
@@ -195,7 +195,7 @@ class ModerationController {
    * Webhook: Receive status updates from ZEGOCLOUD
    * POST /webhooks/moderation/status
    */
-  static async handleStatusCallback(req, res, next) {
+  static async handleStatusCallback (req, res, next) {
     try {
       const signature = req.get('X-Zego-Signature')
       const payload = req.body

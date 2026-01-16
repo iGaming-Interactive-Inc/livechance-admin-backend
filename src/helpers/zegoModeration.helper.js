@@ -3,22 +3,20 @@ import axios from 'axios'
 import Logger from '../libs/logger'
 
 class ZEGOModerationHelper {
-
-  
-  constructor() {
+  constructor () {
     this.apiUrl = process.env.ZEGO_API_URL || 'https://zegocloud.com/api/v1'
     this.appId = process.env.ZEGO_APP_ID
     this.serverSecret = process.env.ZEGO_SECRET_KEY
     this.callbackSecret = process.env.ZEGO_CALLBACK_SECRET
     this.signatureAlgorithm = process.env.ZEGO_CALLBACK_SIGNATURE_ALGORITHM || 'HMAC-SHA256'
   }
-  
+
   /**
    * Generate signature for API calls to ZEGOCLOUD
    * @param {string} body - Request body as string
    * @returns {string} HMAC-SHA256 signature
    */
-  generateSignature(body) {
+  generateSignature (body) {
     try {
       const signature = crypto
         .createHmac('sha256', this.serverSecret)
@@ -39,7 +37,7 @@ class ZEGOModerationHelper {
    * @param {string} receivedSignature - Signature from X-Zego-Signature header
    * @returns {boolean} Whether signature is valid
    */
-  verifyWebhookSignature(payload, receivedSignature) {
+  verifyWebhookSignature (payload, receivedSignature) {
     try {
       const calculatedSignature = crypto
         .createHmac('sha256', this.callbackSecret)
@@ -69,7 +67,7 @@ class ZEGOModerationHelper {
    * @param {object} callbackUrls - Webhook URLs for results and status
    * @returns {object} Response with taskId
    */
-  async startCensorVideoV2(roomId, eventId, callbackUrls) {
+  async startCensorVideoV2 (roomId, eventId, callbackUrls) {
     try {
       const payload = {
         room_id: roomId,
@@ -117,11 +115,10 @@ class ZEGOModerationHelper {
         eventId
       })
 
-      throw {
-        code: 'ZEGO_START_ERROR',
-        message: 'Failed to start ZEGOCLOUD moderation',
-        details: error.message
-      }
+      const err = new Error('Failed to start ZEGOCLOUD moderation')
+      err.code = 'ZEGO_START_ERROR'
+      err.details = error.message
+      throw err
     }
   }
 
@@ -130,7 +127,7 @@ class ZEGOModerationHelper {
    * @param {string} taskId - Task ID returned from start
    * @returns {object} Response confirming stop
    */
-  async stopCensorVideoV2(taskId) {
+  async stopCensorVideoV2 (taskId) {
     try {
       const payload = {
         task_id: taskId
@@ -168,11 +165,10 @@ class ZEGOModerationHelper {
         taskId
       })
 
-      throw {
-        code: 'ZEGO_STOP_ERROR',
-        message: 'Failed to stop ZEGOCLOUD moderation',
-        details: error.message
-      }
+      const err = new Error('Failed to stop ZEGOCLOUD moderation')
+      err.code = 'ZEGO_STOP_ERROR'
+      err.details = error.message
+      throw err
     }
   }
 
@@ -181,7 +177,7 @@ class ZEGOModerationHelper {
    * @param {object} payload - Webhook payload from ZEGOCLOUD
    * @returns {object} Parsed result
    */
-  parseResultPayload(payload) {
+  parseResultPayload (payload) {
     try {
       return {
         taskId: payload.task_id,
@@ -204,7 +200,7 @@ class ZEGOModerationHelper {
    * @param {object} payload - Status webhook from ZEGOCLOUD
    * @returns {object} Parsed status
    */
-  parseStatusPayload(payload) {
+  parseStatusPayload (payload) {
     try {
       const statusMap = {
         1: 'running',

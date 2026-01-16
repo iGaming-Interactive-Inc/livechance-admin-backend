@@ -1,7 +1,7 @@
 'use strict'
 
 export default {
-  async up(queryInterface, DataTypes) {
+  async up (queryInterface, DataTypes) {
     await queryInterface.createTable('ratings', {
       id: {
         type: DataTypes.BIGINT,
@@ -34,7 +34,7 @@ export default {
     })
   },
 
-  async down(queryInterface) {
+  async down (queryInterface) {
     await queryInterface.dropTable('ratings', { schema: 'public' })
   }
 }

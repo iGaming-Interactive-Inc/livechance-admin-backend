@@ -85,11 +85,6 @@ export default (sequelize, DataTypes) => {
       allowNull: true,
       comment: 'ZEGOCLOUD moderation task ID for this stream'
     },
-    moreDetails: {
-      type: DataTypes.JSONB,
-      allowNull: true,
-      field: 'more_details'
-    },
     createdAt: {
       type: DataTypes.DATE,
       allowNull: true

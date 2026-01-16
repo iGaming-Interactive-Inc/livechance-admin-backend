@@ -257,7 +257,6 @@ export default class TequityGameImportService extends ServiceBase {
     }
   }
 
-
   /**
    * Create new game in database
    */
@@ -299,7 +298,7 @@ export default class TequityGameImportService extends ServiceBase {
 
       console.log(`Created game: ${game.title}`)
     } catch (error) {
-      console.error(`Error creating game:`, error)
+      console.error('Error creating game:', error)
       throw error
     }
   }
@@ -322,7 +321,7 @@ export default class TequityGameImportService extends ServiceBase {
 
       console.log(`Updated game: ${existingGame.gameName}`)
     } catch (error) {
-      console.error(`Error updating game:`, error)
+      console.error('Error updating game:', error)
       throw error
     }
   }

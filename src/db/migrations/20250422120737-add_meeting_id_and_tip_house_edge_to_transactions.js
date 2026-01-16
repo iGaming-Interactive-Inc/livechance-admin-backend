@@ -1,7 +1,7 @@
 'use strict'
 
 export default {
-  async up(queryInterface, DataTypes) {
+  async up (queryInterface, DataTypes) {
     await queryInterface.addColumn(
       { schema: 'public', tableName: 'transactions' },
       'meeting_id',
@@ -21,7 +21,7 @@ export default {
     )
   },
 
-  async down(queryInterface, DataTypes) {
+  async down (queryInterface, DataTypes) {
     await queryInterface.removeColumn(
       { schema: 'public', tableName: 'transactions' },
       'meeting_id'

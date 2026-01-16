@@ -1,4 +1,4 @@
-import { BET_RESULT, DEFAULT_GAME_ID, USER_TYPES } from '../../libs/constants'
+import { BET_RESULT, USER_TYPES } from '../../libs/constants'
 
 export default (sequelize, DataTypes) => {
   const AtomicRouletteHostBet = sequelize.define('AtomicRouletteHostBet', {
@@ -10,7 +10,7 @@ export default (sequelize, DataTypes) => {
     },
     actioneeType: {
       type: DataTypes.ENUM(Object.values(USER_TYPES)),
-      allowNull: false,
+      allowNull: false
     },
     actioneeId: {
       type: DataTypes.BIGINT,

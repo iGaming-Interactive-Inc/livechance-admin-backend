@@ -4,7 +4,7 @@ export default ({
   /**
    * @param {import('sequelize').QueryInterface} queryInterface
    */
-  async up(queryInterface) {
+  async up (queryInterface) {
     await queryInterface.bulkInsert('currencies', [
       {
         id: 1,
@@ -16,7 +16,7 @@ export default ({
         primary: true,
         created_at: new Date(),
         updated_at: new Date()
-      },      
+      },
       {
         id: 2,
         name: 'Gold Coin',
@@ -38,11 +38,11 @@ export default ({
         primary: false,
         created_at: new Date(),
         updated_at: new Date()
-      },
+      }
     ])
   },
 
-  async down(queryInterface) {
+  async down (queryInterface) {
     await queryInterface.bulkDelete('currencies', {
       code: ['SC', 'GC', 'USD']
     })

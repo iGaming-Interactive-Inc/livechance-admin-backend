@@ -1,16 +1,16 @@
-import ServiceBase from '../../libs/serviceBase';
-import { BONUS_STATUS } from '../../libs/constants';
+import ServiceBase from '../../libs/serviceBase'
+import { BONUS_STATUS } from '../../libs/constants'
 
 export default class BonusAssignmentService extends ServiceBase {
-  async run() {
+  async run () {
     const {
-      dbModels: { UserBonus: UserBonusModel },
-    } = this.context;
+      dbModels: { UserBonus: UserBonusModel }
+    } = this.context
 
     try {
       const bonusAssignments = await UserBonusModel.findAll({
         where: {
-          status: BONUS_STATUS.ACTIVE,
+          status: BONUS_STATUS.ACTIVE
         },
         attributes: [
           'id',
@@ -18,9 +18,9 @@ export default class BonusAssignmentService extends ServiceBase {
           'userId',
           'expiresAt',
           'createdAt',
-          'updatedAt',
-        ],
-      });
+          'updatedAt'
+        ]
+      })
 
       const formattedAssignments = bonusAssignments.map((assignment) => {
         const {
@@ -31,7 +31,7 @@ export default class BonusAssignmentService extends ServiceBase {
           createdAt,
           updatedAt,
           ...rest
-        } = assignment.get({ plain: true });
+        } = assignment.get({ plain: true })
 
         return {
           ...rest,
@@ -40,16 +40,16 @@ export default class BonusAssignmentService extends ServiceBase {
           player_id: userId,
           expires_at: expiresAt,
           created_at: createdAt,
-          updated_at: updatedAt,
-        };
-      });
+          updated_at: updatedAt
+        }
+      })
 
       // Always return an array, even if empty
-      return formattedAssignments;
+      return formattedAssignments
     } catch (error) {
-      console.error('Error fetching bonus assignments:', error);
+      console.error('Error fetching bonus assignments:', error)
       // Return empty array on error
-      return [];
+      return []
     }
   }
 }

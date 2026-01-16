@@ -51,8 +51,6 @@ export default class VegasGetGamesService extends ServiceBase {
       const games = getGamesResponse.data.result.games
       console.log(`Found ${games.length} games from Vegas Software`)
 
- 
-
       console.log('---------======================= VegasGetGamesService ---- END =======================---------')
       return {
         message: `Successfully processed ${games.length} games from Vegas Software`,

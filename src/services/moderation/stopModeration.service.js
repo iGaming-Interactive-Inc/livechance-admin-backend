@@ -3,7 +3,7 @@ import Logger from '../../libs/logger'
 import ServiceBase from '../../libs/serviceBase'
 
 class StopModerationService extends ServiceBase {
-  async run() {
+  async run () {
     const { taskId } = this.context
 
     try {
@@ -52,11 +52,10 @@ class StopModerationService extends ServiceBase {
         code: error.code
       })
 
-      throw {
-        code: 'STOP_MODERATION_ERROR',
-        message: 'Failed to stop content moderation',
-        details: error.message || error
-      }
+      const err = new Error('Failed to stop content moderation')
+      err.code = 'STOP_MODERATION_ERROR'
+      err.details = error.message || error
+      throw err
     }
   }
 }

@@ -14,11 +14,11 @@ const schema = {
 const constraints = ajv.compile(schema)
 
 export default class CasinoGameActivityService extends ServiceBase {
-  get constraints() {
+  get constraints () {
     return constraints
   }
 
-  async run() {
+  async run () {
     const { from, to } = this.args
 
     const {
@@ -44,7 +44,6 @@ export default class CasinoGameActivityService extends ServiceBase {
             }
           }
         : {}
-
 
       const currencyFilter = {
         [Op.or]: [
@@ -202,7 +201,7 @@ export default class CasinoGameActivityService extends ServiceBase {
       ]
       const finalData = combinedData.map(t => ({
         ...t,
-        currency: "USD"
+        currency: 'USD'
       }))
 
       return finalData

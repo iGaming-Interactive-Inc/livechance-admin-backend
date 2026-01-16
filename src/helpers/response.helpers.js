@@ -6,7 +6,6 @@ import { extractErrorAttributes } from '../utils/error.utils'
 export const sendResponse = ({ req, res, next }, { successful, result, serviceErrors, defaultError }) => {
   // if (successful && !_.isEmpty(result)) {
   if (successful) {
-
     res.payload = { data: result, errors: [] }
     next()
   } else {

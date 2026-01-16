@@ -14,11 +14,11 @@ const schema = {
 const constraints = ajv.compile(schema)
 
 export default class WalletService extends ServiceBase {
-  get constraints() {
+  get constraints () {
     return constraints
   }
 
-  async run() {
+  async run () {
     const { from, to } = this.args
 
     const {
@@ -36,15 +36,17 @@ export default class WalletService extends ServiceBase {
       }
 
       // Optional date filter
-      const dateFilter = (from && to) ? {
-        createdAt: {
-          [Op.gte]: new Date(from),
-          [Op.lt]: new Date(to)
-        }
-      } : {}
+      const dateFilter = (from && to)
+        ? {
+            createdAt: {
+              [Op.gte]: new Date(from),
+              [Op.lt]: new Date(to)
+            }
+          }
+        : {}
       const currencyFilter = {
         [Op.or]: [
-          { id: 1 },     // currency_id = 1
+          { id: 1 }, // currency_id = 1
           { code: 'SC' } // currency.code = 'SC'
         ]
       }
@@ -63,7 +65,7 @@ export default class WalletService extends ServiceBase {
             model: CurrencyModel,
             as: 'currency',
             where: currencyFilter,
-            attributes: ['code'],
+            attributes: ['code']
           }
         ]
       })
@@ -85,7 +87,7 @@ export default class WalletService extends ServiceBase {
           id: walletId,
           player_id: ownerId,
           balance: amount,
-          currency: "USD",
+          currency: 'USD',
           created_at: createdAt,
           updated_at: updatedAt,
           type: 'Real'

@@ -1,4 +1,4 @@
-import { minus, plus, times } from 'number-precision'
+import { plus, times } from 'number-precision'
 import {
   SOURCE_TYPES,
   TURNAROUND_MULTIPLIERS,
@@ -45,7 +45,7 @@ export default class DistributeFestiveBonusService extends ServiceBase {
         User: UserModel,
         Wallet: WalletModel,
         WalletSource: WalletSourceModel
-       },
+      },
       sequelizeTransaction
     } = this.context
 

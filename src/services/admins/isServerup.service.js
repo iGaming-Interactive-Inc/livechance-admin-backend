@@ -25,7 +25,7 @@ export default class isServerUp extends ServiceBase {
 
       // Check if the website is shut down
       if (systemSettingsValues.isShutdown) {
-        return { isServerUp: false  }
+        return { isServerUp: false }
       } else {
         return { isServerUp: true }
       }

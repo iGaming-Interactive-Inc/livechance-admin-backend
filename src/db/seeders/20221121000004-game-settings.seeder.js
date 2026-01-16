@@ -7,7 +7,7 @@ export default ({
    *
    * @param {import('sequelize').QueryInterface} queryInterface
    */
-  async up(queryInterface) {
+  async up (queryInterface) {
     await queryInterface.bulkInsert('game_settings', [
       {
         id: 1,
@@ -15,7 +15,7 @@ export default ({
         min_bet: JSON.stringify({
           SC: 1,
           USD: 1,
-          GC: 1,
+          GC: 1
 
         }),
         max_bet: JSON.stringify({
@@ -149,7 +149,7 @@ export default ({
     ])
   },
 
-  async down(queryInterface) {
+  async down (queryInterface) {
     await queryInterface.bulkDelete('game_settings', null, {})
   }
 })

@@ -19,22 +19,24 @@ const constraints = ajv.compile(schema)
  * @extends {ServiceBase}
  */
 export default class PlayerRegistrationService extends ServiceBase {
-  get constraints() {
+  get constraints () {
     return constraints
   }
 
-  async run() {
+  async run () {
     const { from, to } = this.args
     const { dbModels: { User: UserModel } } = this.context
 
     try {
       // Build optional date filter
-      const dateFilter = (from && to) ? {
-        created_at: {
-          [Op.gte]: new Date(from),
-          [Op.lt]: new Date(to)
-        }
-      } : {}
+      const dateFilter = (from && to)
+        ? {
+            created_at: {
+              [Op.gte]: new Date(from),
+              [Op.lt]: new Date(to)
+            }
+          }
+        : {}
 
       // Fetch players
       const players = await UserModel.findAll({
@@ -66,7 +68,6 @@ export default class PlayerRegistrationService extends ServiceBase {
 
       // Always return array, empty if no players found
       return modifiedPlayers
-
     } catch (error) {
       console.error('PlayerRegistrationService Error:', error)
       // Return empty array to keep HTTP 200

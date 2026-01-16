@@ -1,13 +1,15 @@
-'use strict';
+'use strict'
 
-module.exports = {
-  async up(queryInterface, Sequelize) {
-    // Rename column from actioneeType to actionee_type
-    await queryInterface.renameColumn('user_tokens', 'actioneeType', 'actionee_type');
+export default {
+  async up (queryInterface) {
+    await queryInterface.renameColumn('user_tokens', 'actioneeType', 'actionee_type', {
+      schema: 'public'
+    })
   },
 
-  async down(queryInterface, Sequelize) {
-    // Revert the column name from actionee_type back to actioneeType
-    await queryInterface.renameColumn('user_tokens', 'actionee_type', 'actioneeType');
-  },
-};
+  async down (queryInterface) {
+    await queryInterface.renameColumn('user_tokens', 'actionee_type', 'actioneeType', {
+      schema: 'public'
+    })
+  }
+}

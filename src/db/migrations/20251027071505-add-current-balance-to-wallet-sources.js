@@ -25,7 +25,7 @@ export default {
       // Initialize currentBalance with initialAmount for all existing records
       // This ensures backward compatibility
       await queryInterface.sequelize.query(
-        `UPDATE wallet_sources SET current_balance = initial_amount WHERE current_balance = 0`,
+        'UPDATE wallet_sources SET current_balance = initial_amount WHERE current_balance = 0',
         { transaction }
       )
 

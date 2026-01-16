@@ -13,11 +13,11 @@ const schema = {
 const constraints = ajv.compile(schema)
 
 export default class PlayerTransactionService extends ServiceBase {
-  get constraints() {
+  get constraints () {
     return constraints
   }
 
-  async run() {
+  async run () {
     const { from, to } = this.args
     const {
       dbModels: {
@@ -29,7 +29,6 @@ export default class PlayerTransactionService extends ServiceBase {
     } = this.context
 
     try {
-
       const dateFilter = (from && to)
         ? {
             created_at: {
@@ -160,16 +159,11 @@ export default class PlayerTransactionService extends ServiceBase {
       const formattedNormalTx = normalTx.map(tx => {
         const plain = tx.get({ plain: true })
 
-        const currency =
-          plain?.sourceWallet?.currency?.code ||
-          plain?.targetWallet?.currency?.code ||
-          'UNKNOWN'
-
         return {
           id: plain.transactionId,
           player_id: plain.actioneeId,
           dir: plain.transactionType,
-          currency: "USD",
+          currency: 'USD',
           amount: plain.amount,
           created_at: plain.createdAt,
           updated_at: plain.updatedAt

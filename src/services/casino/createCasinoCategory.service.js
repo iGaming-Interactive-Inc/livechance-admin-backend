@@ -41,16 +41,15 @@ export default class CreateCasinoCategoryService extends ServiceBase {
 
     const { imageFile, gameCategory, status, isVisible, type } = this.args
 
-    
     let imageUrl
     const bucketName = config.get('aws.s3.bucket_name')
-    
+
     try {
       const checkCategoryExist = await GameCategoryModel.findOne({
         where: { gameCategory: { [Op.eq]: gameCategory } },
         transaction: sequelizeTransaction
       })
-      console.log(checkCategoryExist,"checkCategoryExist")
+      console.log(checkCategoryExist, 'checkCategoryExist')
       if (checkCategoryExist) {
         return {
           message: 'Category Already Exist',
@@ -59,9 +58,9 @@ export default class CreateCasinoCategoryService extends ServiceBase {
       }
       const count = await GameCategoryModel.count()
       const categoryObj = {
-        id:count + 1,
+        id: count + 1,
         gameCategory,
-        status:status === 'active' ? true : false,
+        status: status === 'active',
         isVisible,
         sortOrder: count + 1,
         type

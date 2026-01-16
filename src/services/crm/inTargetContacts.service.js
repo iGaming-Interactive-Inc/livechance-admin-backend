@@ -19,22 +19,24 @@ const constraints = ajv.compile(schema)
  * @extends {ServiceBase}
  */
 export default class ContactService extends ServiceBase {
-  get constraints() {
+  get constraints () {
     return constraints
   }
 
-  async run() {
+  async run () {
     const { from, to } = this.args
     const { dbModels: { User: UserModel } } = this.context
 
     try {
       // Build optional date filter
-      const dateFilter = (from && to) ? {
-        created_at: {
-          [Op.gte]: new Date(from),
-          [Op.lt]: new Date(to)
-        }
-      } : {}
+      const dateFilter = (from && to)
+        ? {
+            created_at: {
+              [Op.gte]: new Date(from),
+              [Op.lt]: new Date(to)
+            }
+          }
+        : {}
 
       // Fetch users from DB
       const users = await UserModel.findAll({
@@ -57,7 +59,6 @@ export default class ContactService extends ServiceBase {
 
       // Always return array (empty if no users)
       return modifiedUsers
-
     } catch (error) {
       console.error('ContactService Error:', error)
       // Return empty array in case of error to maintain HTTP 200

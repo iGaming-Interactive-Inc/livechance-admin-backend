@@ -60,7 +60,7 @@ export default (sequelize, DataTypes) => {
       type: DataTypes.STRING,
       defaultValue: DataTypes.UUIDV4,
       allowNull: false
-    },
+    }
 
   }, {
     sequelize,

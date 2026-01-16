@@ -52,8 +52,8 @@ export default class CreateSweepPackageService extends ServiceBase {
         bonusPercentage,
         imageUrl,
         validTill,
-        moreDetails,
-        
+        moreDetails
+
       }, {
         transaction: sequelizeTransaction
       })

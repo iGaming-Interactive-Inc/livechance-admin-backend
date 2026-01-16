@@ -15,7 +15,7 @@ const gameStatusUpdateSchema = {
       status: { type: 'boolean' }
     },
     required: ['gameId', 'status']
-  },
+  }
 }
 
 /**

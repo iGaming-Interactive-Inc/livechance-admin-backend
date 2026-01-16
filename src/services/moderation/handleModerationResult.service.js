@@ -3,7 +3,7 @@ import ZEGOModerationHelper from '../../helpers/zegoModeration.helper'
 import ServiceBase from '../../libs/serviceBase'
 
 class HandleModerationResultService extends ServiceBase {
-  async run() {
+  async run () {
     const { payload } = this.context
 
     try {
@@ -89,11 +89,10 @@ class HandleModerationResultService extends ServiceBase {
         taskId: this.context.payload?.task_id
       })
 
-      throw {
-        code: 'HANDLE_RESULT_ERROR',
-        message: 'Failed to process moderation result',
-        details: error.message || error
-      }
+      const err = new Error('Failed to process moderation result')
+      err.code = 'HANDLE_RESULT_ERROR'
+      err.details = error.message || error
+      throw err
     }
   }
 }

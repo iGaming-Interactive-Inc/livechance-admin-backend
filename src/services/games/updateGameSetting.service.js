@@ -119,23 +119,23 @@ export default class UpdateGameSettingService extends ServiceBase {
     // Build the object containing all fields to update
     // This extracts only the updatable fields from the request
     const gameObj = {
-      minBet: this.args.minBet,                           // Min bet per currency
-      maxBet: this.args.maxBet,                           // Max bet per currency
-      maxProfit: this.args.maxProfit,                     // Max profit per currency
-      houseEdge: this.args.houseEdge,                     // House edge percentage
-      minOdds: this.args.minOdds,                         // Minimum odds multiplier
-      maxOdds: this.args.maxOdds,                         // Maximum odds multiplier
-      minAutoRate: this.args.minAutoRate,                 // Min auto rate
+      minBet: this.args.minBet, // Min bet per currency
+      maxBet: this.args.maxBet, // Max bet per currency
+      maxProfit: this.args.maxProfit, // Max profit per currency
+      houseEdge: this.args.houseEdge, // House edge percentage
+      minOdds: this.args.minOdds, // Minimum odds multiplier
+      maxOdds: this.args.maxOdds, // Maximum odds multiplier
+      minAutoRate: this.args.minAutoRate, // Min auto rate
       maxNumberOfAutoBets: this.args.maxNumberOfAutoBets, // Max auto bets
-      tipHouseEdge: this.args.tipHouseEdge                // Tip house edge
+      tipHouseEdge: this.args.tipHouseEdge // Tip house edge
     }
 
     // Execute UPDATE query for the specified gameId
     // Returns [affectedCount, affectedRows] - we need the first element
     const [affectedCount] = await GameSettingModel.update(gameObj, {
-      where: { gameId: this.args.gameId },    // Update only this game's settings
-      individualHooks: true,                  // Run Sequelize hooks for each row
-      transaction: sequelizeTransaction       // Use transaction for consistency
+      where: { gameId: this.args.gameId }, // Update only this game's settings
+      individualHooks: true, // Run Sequelize hooks for each row
+      transaction: sequelizeTransaction // Use transaction for consistency
     })
 
     // Validation: Check if any rows were updated

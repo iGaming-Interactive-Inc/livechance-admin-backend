@@ -105,7 +105,7 @@ export default function (sequelize) {
       allowNull: true,
       field: 'expires_at',
       comment: 'Expiration date for this source (if applicable)'
-    },
+    }
   }, {
     sequelize,
     tableName: 'wallet_sources',

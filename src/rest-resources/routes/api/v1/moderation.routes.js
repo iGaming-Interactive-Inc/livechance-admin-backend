@@ -39,8 +39,8 @@ router.post(
  * Query params: status, limit, offset
  */
 router.get(
-  '/tasks', 
-  authenticationMiddleWare, 
+  '/tasks',
+  authenticationMiddleWare,
   ModerationController.getTasks
 )
 
@@ -52,8 +52,8 @@ router.get(
  */
 router.get(
   '/results',
-   authenticationMiddleWare, 
-   ModerationController.getResults
-  )
+  authenticationMiddleWare,
+  ModerationController.getResults
+)
 
 export default router

@@ -46,8 +46,8 @@ export default class GetAllUserAtomicRouletteTransactions extends ServiceBase {
         : {}),
       ...((startDate && endDate)
         ? { createdAt: { [Op.between]: [moment(startDate).startOf('day'), moment(endDate).endOf('day')] } }
-        : {}),
-        
+        : {})
+
     }
 
     const filterTransactions = _.omitBy(whereCondition1, _.isNil)
@@ -60,7 +60,7 @@ export default class GetAllUserAtomicRouletteTransactions extends ServiceBase {
         [sortingBy || 'createdAt', sortingOrder || 'DESC']
       ]
     })
-    
+
     console.log(allTransactions, 'allTransactions')
     return {
       count: allTransactions.count,

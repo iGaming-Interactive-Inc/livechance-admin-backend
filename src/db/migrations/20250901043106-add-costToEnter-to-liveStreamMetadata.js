@@ -1,10 +1,10 @@
-'use strict';
+'use strict'
 
 export default ({
   async up (queryInterface, DataTypes) {
     await queryInterface.addColumn('live_stream_metadata', 'cost_to_enter', {
       type: DataTypes.DOUBLE,
-      allowNull: true,
+      allowNull: true
     })
   },
 

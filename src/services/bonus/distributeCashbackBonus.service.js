@@ -1,9 +1,8 @@
-import { minus, plus, times } from 'number-precision'
+import { plus, times } from 'number-precision'
 import {
   SOURCE_TYPES,
   TURNAROUND_MULTIPLIERS,
-  WALLET_SOURCE_STATUS,
-  BONUS_TYPES
+  WALLET_SOURCE_STATUS
 } from '../../libs/constants'
 import ServiceBase from '../../libs/serviceBase'
 
@@ -43,9 +42,8 @@ export default class DistributeCashbackBonusService extends ServiceBase {
       dbModels: {
         User: UserModel,
         Wallet: WalletModel,
-        WalletSource: WalletSourceModel,
-        Bonus: BonusModel
-       },
+        WalletSource: WalletSourceModel
+      },
       sequelizeTransaction
     } = this.context
 

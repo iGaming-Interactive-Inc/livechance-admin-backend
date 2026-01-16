@@ -4,7 +4,6 @@ import config from '../../configs/app.config'
 export default class TestConnectionService extends ServiceBase {
   async run () {
     try {
-
       const testPayload = {
         jsonrpc: '2.0',
         id: 0,

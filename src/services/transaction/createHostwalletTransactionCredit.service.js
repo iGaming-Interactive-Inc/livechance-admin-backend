@@ -1,5 +1,5 @@
-import { TRANSACTION_STATUS } from "../../libs/constants"
-import ServiceBase from "../../libs/serviceBase"
+import { TRANSACTION_STATUS } from '../../libs/constants'
+import ServiceBase from '../../libs/serviceBase'
 
 export default class CreateHostWalletTransactionCredit extends ServiceBase {
   async run () {
@@ -20,17 +20,17 @@ export default class CreateHostWalletTransactionCredit extends ServiceBase {
       transactionType
     } = this.args
 
-      let creditTransactionData = await HostWalletTransactionModel.create({
-        sourceWalletId,
-        targetWalletId,
-        amount,
-        userId,
-        hostId,
-        debitTransactionId,
-        status: TRANSACTION_STATUS.COMPLETED,
-        transactionType
-      }, { transaction: sequelizeTransaction })
-    
+    const creditTransactionData = await HostWalletTransactionModel.create({
+      sourceWalletId,
+      targetWalletId,
+      amount,
+      userId,
+      hostId,
+      debitTransactionId,
+      status: TRANSACTION_STATUS.COMPLETED,
+      transactionType
+    }, { transaction: sequelizeTransaction })
+
     return creditTransactionData
   }
 }

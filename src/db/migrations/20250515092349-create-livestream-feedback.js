@@ -1,7 +1,7 @@
 'use strict'
 
 export default {
-  async up(queryInterface, DataTypes) {
+  async up (queryInterface, DataTypes) {
     await queryInterface.createTable('live_stream_feedbacks', {
       id: {
         type: DataTypes.BIGINT,
@@ -56,7 +56,7 @@ export default {
     })
   },
 
-  async down(queryInterface) {
+  async down (queryInterface) {
     await queryInterface.dropTable('live_stream_feedbacks', { schema: 'public' })
   }
 }

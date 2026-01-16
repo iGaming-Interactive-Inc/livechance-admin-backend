@@ -1,6 +1,6 @@
 'use strict'
 
-import { USER_TYPES } from "../../libs/constants"
+import { USER_TYPES } from '../../libs/constants'
 
 export default ({
   async up (queryInterface, DataTypes) {
@@ -80,7 +80,7 @@ export default ({
         type: DataTypes.JSONB,
         allowNull: true,
         field: 'extra_data'
-      },
+      }
     }, { schema: 'public' })
 
     // await queryInterface.addIndex('atomic_roulette_game_host_bets', ['result'], {
