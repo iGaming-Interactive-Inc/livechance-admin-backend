@@ -31,6 +31,7 @@ class KafkaProducer {
 
     try {
       const iBankrollConfig = config.get('iBankroll')
+      console.log('iBankroll Kafka config:', iBankrollConfig)
 
       if (!iBankrollConfig.enabled) {
         Logger.info('iBankroll Kafka integration is disabled')
@@ -51,7 +52,7 @@ class KafkaProducer {
         brokers,
         ssl: true,
         sasl: {
-          mechanism: 'plain',
+          mechanism: 'scram-sha-256',
           username: iBankrollConfig.username,
           password: iBankrollConfig.password
         },
@@ -65,6 +66,7 @@ class KafkaProducer {
         connectionTimeout: 10000,
         requestTimeout: 30000
       })
+      console.log('==|||||this.kafka', this.kafka)
 
       this.producer = this.kafka.producer({
         allowAutoTopicCreation: false,
@@ -75,10 +77,12 @@ class KafkaProducer {
           retries: 5
         }
       })
+      console.log('==||||| this.producer', this.producer)
 
-      await this.producer.connect()
+      const checkConnection = await this.producer.connect()
       this.connected = true
       this.connecting = false
+      console.log('Kafka producer connection check:', checkConnection)
 
       Logger.info(`Kafka producer connected successfully to ${iBankrollConfig.environment} environment`)
 
@@ -88,6 +92,7 @@ class KafkaProducer {
         this.connected = false
       })
     } catch (error) {
+      console.log('error initializing Kafka producer:', error)
       this.connecting = false
       this.connected = false
       Logger.error('Failed to initialize Kafka producer:', error)
@@ -123,6 +128,7 @@ class KafkaProducer {
    * @returns {Promise<object>} - Kafka send result
    */
   async publish (topic, key, value, headers = {}) {
+    console.log(`Preparing to publish message to topic: ${topic}, key: ${key}, value:${JSON.stringify(value, null, 2)}, headers: ${JSON.stringify(headers, null, 2)}`)
     if (!config.get('iBankroll').enabled) {
       Logger.debug('iBankroll disabled, skipping Kafka publish')
       return { skipped: true }
@@ -154,6 +160,7 @@ class KafkaProducer {
 
       return result
     } catch (error) {
+      console.log(`Error publishing message to ${topic}:`, error)
       Logger.error(`Failed to publish message to ${topic}:`, error)
       throw error
     }
@@ -165,7 +172,8 @@ class KafkaProducer {
    * @returns {Promise<object>}
    */
   async publishCasinoBet (casinoBetData) {
-    return this.publish('casino', 'casino', casinoBetData)
+    console.log('Publishing casino bet data:', JSON.stringify(casinoBetData, null, 2))
+    return this.publish('client-livechance-bets', 'casino', casinoBetData)
   }
 
   /**

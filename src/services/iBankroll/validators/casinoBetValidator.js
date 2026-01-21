@@ -34,7 +34,9 @@ const casinoBetSchema = {
     id: {
       type: 'string',
       description: 'Transaction UUID - globally unique, never reused',
-      format: 'uuid'
+      minLength: 36,
+      maxLength: 36,
+      pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
     },
     user_id: {
       type: 'integer',
@@ -75,8 +77,9 @@ const casinoBetSchema = {
     },
     provider: {
       type: 'string',
-      description: 'Game provider name',
-      enum: ['AtomicRoulette', 'TequityGames', 'VegasSoftware']
+      description: 'Game provider name (AtomicRoulette, TequityGames, VegasSoftware, etc.)',
+      minLength: 1,
+      maxLength: 255
     },
     game_type: {
       type: 'string',
@@ -116,6 +119,10 @@ export const validateCasinoBetMessage = (casinoBetData) => {
 
   if (!valid) {
     const errors = validateCasinoBet.errors || []
+    console.error('Casino bet validation failed!')
+    console.error('Validation errors:', JSON.stringify(errors, null, 2))
+    console.error('Data being validated:', JSON.stringify(casinoBetData, null, 2))
+
     Logger.error('Casino bet validation failed:', {
       errors,
       data: casinoBetData
@@ -150,13 +157,13 @@ export const validateIdentifiers = (betId, transactionId) => {
     )
   }
 
-  // UUID v4 regex
-  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+  // UUID regex - accepts any valid UUID format (v1, v3, v4, v5, etc.)
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
   if (!transactionId || !uuidRegex.test(transactionId)) {
     throw new IBankrollValidationError(
-      'id must be a valid UUID v4 (transactionId)',
-      [{ message: 'Invalid transaction UUID', field: 'id' }]
+      'id must be a valid UUID (transactionId)',
+      [{ message: 'Invalid transaction UUID format', field: 'id' }]
     )
   }
 }

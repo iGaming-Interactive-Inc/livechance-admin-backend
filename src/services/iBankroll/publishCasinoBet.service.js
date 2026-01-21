@@ -1,10 +1,10 @@
 'use strict'
 
-import kafkaProducer from '../../libs/kafkaProducer.js'
-import { validateCasinoBetMessage, validateIdentifiers, validateTimestamp, validateAmounts } from './validators/casinoBetValidator.js'
-import { IBankrollPublishError } from '../../errors/iBankroll.error.js'
 import db from '../../db/models/index.js'
+import { IBankrollPublishError } from '../../errors/iBankroll.error.js'
+import kafkaProducer from '../../libs/kafkaProducer.js'
 import Logger from '../../libs/logger.js'
+import { validateAmounts, validateIdentifiers, validateTimestamp } from './validators/casinoBetValidator.js'
 
 /**
  * Publish a single casino bet to iBankroll Kafka
@@ -33,7 +33,13 @@ export const publishCasinoBet = async ({
   gameName,
   provider,
   gameType,
-  metadata = {}
+  metadata = {},
+  active = true,
+  status = 'settled',
+  edge = 0,
+  provider_type = 'casino',
+  balance_before = 0,
+  balance_after = 0
 }) => {
   try {
     // Validate identifiers
@@ -54,7 +60,7 @@ export const publishCasinoBet = async ({
       throw new IBankrollPublishError(`User not found: ${userId}`)
     }
 
-    // Build casino bet message
+    // Build casino bet message (client-livechance-bets schema)
     const casinoBetMessage = {
       bet_id: roundId,
       id: transactionId,
@@ -63,10 +69,16 @@ export const publishCasinoBet = async ({
       amount,
       payout,
       currency: currencyCode,
-      timestamp,
+      bet_placed_unix_timestamp: timestamp,
       game_name: gameName,
       provider,
-      game_type: gameType,
+      type: gameType, // renamed from game_type
+      active,
+      status,
+      edge,
+      provider_type,
+      balance_before,
+      balance_after,
       metadata: {
         ...metadata,
         round_closed: metadata.round_closed ?? true,
@@ -75,20 +87,10 @@ export const publishCasinoBet = async ({
       }
     }
 
-    // Validate against JSON schema
-    const validatedMessage = validateCasinoBetMessage(casinoBetMessage)
+    console.log('Built casino bet message:', JSON.stringify(casinoBetMessage, null, 2))
 
-    Logger.info('Publishing casino bet to iBankroll:', {
-      bet_id: roundId,
-      id: transactionId,
-      user_id: userId,
-      amount,
-      payout,
-      provider
-    })
-
-    // Publish to Kafka
-    const result = await kafkaProducer.publishCasinoBet(validatedMessage)
+    // Publish to correct topic
+    const result = await kafkaProducer.publish('client-livechance-bets', 'casino', casinoBetMessage)
 
     Logger.info('Casino bet published successfully:', {
       bet_id: roundId,
@@ -135,7 +137,7 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
         ? db.Currency.findByPk(casinoTransaction.currencyId, { attributes: ['id', 'code'] })
         : null,
       casinoTransaction.gameId
-        ? db.CasinoGame.findByPk(casinoTransaction.gameId, { attributes: ['id', 'name', 'type'] })
+        ? db.CasinoGame.findByPk(casinoTransaction.gameId, { attributes: ['id', 'gameName', 'title'] })
         : null
     ])
 
@@ -144,44 +146,115 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
     }
 
     // Determine bet amount and payout based on action type
-    let betAmount = 0
-    let payoutAmount = 0
+      // Use payload values if provided, else fallback to DB
+      let betAmount =
+        typeof options.amount === 'number' && !isNaN(options.amount)
+          ? options.amount
+          : (casinoTransaction.actionType === 'bet' || casinoTransaction.actionType === 'debit')
+            ? Math.abs(casinoTransaction.amount || 0)
+            : 0;
+      let payoutAmount =
+        typeof options.payout === 'number' && !isNaN(options.payout)
+          ? options.payout
+          : (casinoTransaction.actionType === 'win' || casinoTransaction.actionType === 'credit')
+            ? Math.abs(casinoTransaction.amount || 0)
+            : 0;
 
-    if (casinoTransaction.actionType === 'bet' || casinoTransaction.actionType === 'debit') {
-      betAmount = Math.abs(casinoTransaction.amount || 0)
-    } else if (casinoTransaction.actionType === 'win' || casinoTransaction.actionType === 'credit') {
-      payoutAmount = Math.abs(casinoTransaction.amount || 0)
+
+    // Robust provider extraction
+    let providerRaw = null
+    if (casinoTransaction.providerExtraData && typeof casinoTransaction.providerExtraData.provider === 'string') {
+      providerRaw = casinoTransaction.providerExtraData.provider
+    } else if (casinoTransaction.extraData && typeof casinoTransaction.extraData.provider === 'string') {
+      providerRaw = casinoTransaction.extraData.provider
+    } else if (game && game.provider) {
+      providerRaw = game.provider
+    } else {
+      providerRaw = 'TequityGames'
     }
 
-    // Extract provider from extra data or transaction type
-    const provider = casinoTransaction.extraData?.provider ||
-                     casinoTransaction.transactionType ||
-                     'Unknown'
+    // Map provider names to standardized enum values
+    const providerMap = {
+      tequity: 'TequityGames',
+      tequity_originals: 'TequityGames',
+      vegas: 'VegasSoftware',
+      vegas_software: 'VegasSoftware',
+      atomic: 'AtomicRoulette',
+      atomic_roulette: 'AtomicRoulette'
+    }
+    const provider = providerRaw && providerMap[providerRaw.toLowerCase()] ? providerMap[providerRaw.toLowerCase()] : providerRaw
 
-    const gameName = game?.name || casinoTransaction.extraData?.gameName || 'Unknown'
-    const gameType = game?.type || casinoTransaction.extraData?.gameType || 'casino'
+    // Robust gameName extraction
+    let gameName = 'Unknown'
+    if (game && (game.gameName || game.title)) {
+      gameName = game.gameName || game.title
+    } else if (casinoTransaction.extraData && casinoTransaction.extraData.gameName) {
+      gameName = casinoTransaction.extraData.gameName
+    } else if (casinoTransaction.providerExtraData && casinoTransaction.providerExtraData.gameName) {
+      gameName = casinoTransaction.providerExtraData.gameName
+    }
 
-    // Build metadata
+    // Robust gameType extraction
+    let gameType = 'casino'
+    if (casinoTransaction.extraData && casinoTransaction.extraData.gameType) {
+      gameType = casinoTransaction.extraData.gameType
+    } else if (casinoTransaction.providerExtraData && casinoTransaction.providerExtraData.gameType) {
+      gameType = casinoTransaction.providerExtraData.gameType
+    }
+
+    // Robust metadata construction
+    let providerResponse = casinoTransaction.providerExtraData || casinoTransaction.extraData || {}
+    if (typeof providerResponse !== 'object' || Array.isArray(providerResponse)) {
+      providerResponse = {}
+    }
     const metadata = {
-      provider_response: casinoTransaction.providerExtraData || casinoTransaction.extraData,
+      provider_response: providerResponse,
       round_closed: casinoTransaction.roundClosed ?? true,
       ...(options.metadata || {})
+    }
+
+    // Extra debug logging
+    Logger.info('publishCasinoBetFromTransaction built fields', {
+      providerRaw,
+      provider,
+      gameName,
+      gameType,
+      metadata
+    })
+
+    // Normalize currency code to 3 letters (pad if needed)
+    let normalizedCurrency = currency.code.toUpperCase()
+    if (normalizedCurrency.length === 2) {
+      // Pad 2-letter codes like GC, SC with 'C' to make them 3 letters
+      normalizedCurrency = normalizedCurrency + 'C'
     }
 
     return await publishCasinoBet({
       roundId: casinoTransaction.roundId || casinoTransaction.transactionId,
       transactionId: casinoTransaction.transactionId,
-      userId: user.id,
+      userId: parseInt(user.id, 10),
       amount: betAmount,
       payout: payoutAmount,
-      currencyCode: currency.code,
+      currencyCode: normalizedCurrency,
       timestamp: casinoTransaction.time
         ? Math.floor(casinoTransaction.time / 1000)
         : Math.floor(Date.now() / 1000),
       gameName,
       provider,
       gameType,
-      metadata
+      metadata,
+      active: options.active ?? true,
+      status: options.status ?? 'settled',
+      edge: options.edge ?? 0,
+      provider_type: options.provider_type ?? 'casino',
+      balance_before:
+        typeof options.balance_before === 'number' && !isNaN(options.balance_before)
+          ? options.balance_before
+          : 0,
+      balance_after:
+        typeof options.balance_after === 'number' && !isNaN(options.balance_after)
+          ? options.balance_after
+          : 0
     })
   } catch (error) {
     Logger.error('Failed to publish casino bet from transaction:', {

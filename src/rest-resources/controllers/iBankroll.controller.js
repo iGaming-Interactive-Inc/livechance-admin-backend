@@ -61,6 +61,7 @@ export default class IBankrollController {
    * @param {function} next - Next middleware
    */
   static async publishCasinoBetFromTransaction (req, res, next) {
+    console.log('publishCasinoBetFromTransaction called with params:', req.payload, req.params, req.body)
     try {
       const { transactionId } = req.params
       Logger.info(`Publishing casino bet from transactionId: ${transactionId}`)

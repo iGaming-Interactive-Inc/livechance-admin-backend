@@ -403,6 +403,21 @@ const config = convict({
     env: 'GAME_ENGINE_REQUEST_VALIDATION_SECURITY_KEY'
   },
 
+  basic_auth: {
+    username: {
+      doc: 'Basic Auth User Name',
+      format: String,
+      default: 'username',
+      env: 'BASIC_AUTH_USERNAME'
+    },
+    password: {
+      doc: 'Basic Auth User Password',
+      format: String,
+      default: 'password',
+      env: 'BASIC_AUTH_PASSWORD'
+    }
+  },
+
   iBankroll: {
     enabled: {
       doc: 'Enable iBankroll Kafka integration',
