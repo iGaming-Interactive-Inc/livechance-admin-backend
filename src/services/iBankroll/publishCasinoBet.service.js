@@ -202,14 +202,27 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
       gameType = casinoTransaction.providerExtraData.gameType
     }
 
-    // Robust metadata construction
+    // Merge all extra fields into metadata, except known top-level fields
     let providerResponse = casinoTransaction.providerExtraData || casinoTransaction.extraData || {}
     if (typeof providerResponse !== 'object' || Array.isArray(providerResponse)) {
       providerResponse = {}
     }
+    // Known top-level fields
+    const knownFields = [
+      'amount', 'payout', 'balance_before', 'balance_after', 'status',
+      'provider_response', 'round_closed', 'game_round_id', 'metadata',
+      'active', 'edge', 'provider_type'
+    ]
+    // Flatten all extra fields into metadata
+    const extraMetadata = { ...options }
+    for (const key of knownFields) {
+      delete extraMetadata[key]
+    }
     const metadata = {
-      provider_response: providerResponse,
-      round_closed: casinoTransaction.roundClosed ?? true,
+      provider_response: options.provider_response || providerResponse,
+      round_closed: typeof options.round_closed !== 'undefined' ? options.round_closed : (casinoTransaction.roundClosed ?? true),
+      game_round_id: options.game_round_id,
+      ...extraMetadata,
       ...(options.metadata || {})
     }
 

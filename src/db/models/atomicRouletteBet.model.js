@@ -73,6 +73,12 @@ export default (sequelize, DataTypes) => {
     xpProcessedAt: {
       type: DataTypes.DATE,
       allowNull: true
+    },
+    transactionId: {
+      type: DataTypes.UUID,
+      allowNull: false,
+      defaultValue: DataTypes.UUIDV4,
+      unique: true
     }
   }, {
     sequelize,
