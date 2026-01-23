@@ -127,18 +127,17 @@ export const publishCasinoBet = async ({
  * @returns {Promise<object>} - Kafka publish result
  */
 export const publishCasinoBetFromTransaction = async (casinoTransaction, options = {}) => {
+  console.log('publishCasinoBetFromTransaction called with transaction:', casinoTransaction)
   try {
-    // Fetch related data
+    // Support both tequity (actioneeId) and atomic roulette (userId) bets
+    const userId = casinoTransaction.actioneeId || casinoTransaction.userId;
+    const currencyId = casinoTransaction.currencyId;
+    const gameId = casinoTransaction.gameId;
+
     const [user, currency, game] = await Promise.all([
-      casinoTransaction.actioneeId
-        ? db.User.findByPk(casinoTransaction.actioneeId, { attributes: ['id', 'userName', 'email'] })
-        : null,
-      casinoTransaction.currencyId
-        ? db.Currency.findByPk(casinoTransaction.currencyId, { attributes: ['id', 'code'] })
-        : null,
-      casinoTransaction.gameId
-        ? db.CasinoGame.findByPk(casinoTransaction.gameId, { attributes: ['id', 'gameName', 'title'] })
-        : null
+      userId ? db.User.findByPk(userId, { attributes: ['id', 'userName', 'email'] }) : null,
+      currencyId ? db.Currency.findByPk(currencyId, { attributes: ['id', 'code'] }) : null,
+      gameId ? db.CasinoGame.findByPk(gameId, { attributes: ['id', 'gameName', 'title'] }) : null
     ])
 
     if (!user || !currency) {
@@ -146,19 +145,19 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
     }
 
     // Determine bet amount and payout based on action type
-      // Use payload values if provided, else fallback to DB
-      let betAmount =
-        typeof options.amount === 'number' && !isNaN(options.amount)
-          ? options.amount
-          : (casinoTransaction.actionType === 'bet' || casinoTransaction.actionType === 'debit')
-            ? Math.abs(casinoTransaction.amount || 0)
-            : 0;
-      let payoutAmount =
-        typeof options.payout === 'number' && !isNaN(options.payout)
-          ? options.payout
-          : (casinoTransaction.actionType === 'win' || casinoTransaction.actionType === 'credit')
-            ? Math.abs(casinoTransaction.amount || 0)
-            : 0;
+    // Use payload values if provided, else fallback to DB
+    let betAmount =
+      typeof options.amount === 'number' && !isNaN(options.amount)
+        ? options.amount
+        : (casinoTransaction.actionType === 'bet' || casinoTransaction.actionType === 'debit')
+          ? Math.abs(casinoTransaction.amount || 0)
+          : 0;
+    let payoutAmount =
+      typeof options.payout === 'number' && !isNaN(options.payout)
+        ? options.payout
+        : (casinoTransaction.actionType === 'win' || casinoTransaction.actionType === 'credit')
+          ? Math.abs(casinoTransaction.amount || 0)
+          : 0;
 
 
     // Robust provider extraction
@@ -270,6 +269,7 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
           : 0
     })
   } catch (error) {
+    console.log('error in publishCasinoBetFromTransaction:', error)
     Logger.error('Failed to publish casino bet from transaction:', {
       error: error.message,
       transactionId: casinoTransaction.transactionId

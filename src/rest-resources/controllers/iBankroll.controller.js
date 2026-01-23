@@ -66,18 +66,28 @@ export default class IBankrollController {
       const { transactionId } = req.params
       Logger.info(`Publishing casino bet from transactionId: ${transactionId}`)
 
-      const transaction = await req.context.dbModels.CasinoTransaction.findOne({
-        where: { transactionId }
-      })
-
+      let transaction = null
+      if(req.body.provider_response.game === 'atomic_roulette') {
+        transaction = await req.context.dbModels.AtomicRouletteBet.findOne({
+          useMaster: true,
+          where: { transactionId }})
+      } else {
+        transaction = await req.context.dbModels.CasinoTransaction.findOne({
+          useMaster: true,
+          where: { transactionId }
+        })
+      }
+      
       if (!transaction) {
+console.log('✌️transaction --->', transaction);
         return sendResponse({ req, res, next }, {
           result: null,
           successful: false,
           serviceErrors: [{ message: 'Transaction not found' }]
         })
       }
-
+      
+      console.log('========>transaction:', transaction)
       const result = await publishCasinoBetFromTransaction(transaction, req.body)
 
       sendResponse({ req, res, next }, {
