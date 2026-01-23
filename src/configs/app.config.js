@@ -417,7 +417,7 @@ const config = convict({
       env: 'BASIC_AUTH_PASSWORD'
     }
   },
-
+  // This is for Ibankroll this is for Kafka communication
   iBankroll: {
     enabled: {
       doc: 'Enable iBankroll Kafka integration',
