@@ -5,6 +5,7 @@ import { IBankrollPublishError } from '../../errors/iBankroll.error.js'
 import kafkaProducer from '../../libs/kafkaProducer.js'
 import Logger from '../../libs/logger.js'
 import { validateAmounts, validateIdentifiers, validateTimestamp } from './validators/casinoBetValidator.js'
+import { v5 as uuidv5, validate as uuidValidate } from 'uuid'
 
 /**
  * Publish a single casino bet to iBankroll Kafka
@@ -42,8 +43,14 @@ export const publishCasinoBet = async ({
   balance_after = 0
 }) => {
   try {
+    // For VegasSoftware, ensure `transactionId` is a UUID. If not, derive a deterministic UUID v5 from roundId + original transactionId
+    const isVegas = provider === 'VegasSoftware'
+    const sanitizedTransactionId = (isVegas && !uuidValidate(transactionId))
+      ? uuidv5(`${provider}|${roundId}|${transactionId}`, uuidv5.DNS)
+      : transactionId
+
     // Validate identifiers
-    validateIdentifiers(roundId, transactionId)
+    validateIdentifiers(roundId, sanitizedTransactionId)
 
     // Validate timestamp
     validateTimestamp(timestamp)
@@ -63,7 +70,7 @@ export const publishCasinoBet = async ({
     // Build casino bet message (client-livechance-bets schema)
     const casinoBetMessage = {
       bet_id: roundId,
-      id: transactionId,
+      id: sanitizedTransactionId,
       user_id: userId,
       username: user.userName || user.email || `user_${userId}`,
       amount,
@@ -94,7 +101,7 @@ export const publishCasinoBet = async ({
 
     Logger.info('Casino bet published successfully:', {
       bet_id: roundId,
-      id: transactionId,
+      id: sanitizedTransactionId,
       kafka_result: result
     })
 
@@ -102,7 +109,7 @@ export const publishCasinoBet = async ({
       success: true,
       message: 'Casino bet published to iBankroll',
       bet_id: roundId,
-      id: transactionId,
+      id: sanitizedTransactionId,
       kafka_result: result
     }
   } catch (error) {
@@ -241,12 +248,12 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
       normalizedCurrency = normalizedCurrency + 'C'
     }
 
-    // For Vegas, ensure a UUID for transactionId (use DB UUID when provider ID is not a UUID)
-    const isVegas = provider === 'VegasSoftware'
-    const isUuid = (val) => typeof val === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val)
-    const resolvedTransactionId = (isVegas && !isUuid(casinoTransaction.transactionId))
-      ? String(casinoTransaction.id || '')
-      : casinoTransaction.transactionId
+    // Vegas-only UUID guard: derive UUID v5 when provider or metadata indicates Vegas and ID is not UUID
+    const isVegas = provider === 'VegasSoftware' || metadata?.game_type === 'vegas_software'
+    const baseId = casinoTransaction.transactionId || String(casinoTransaction.id || '')
+    const resolvedTransactionId = (isVegas && !uuidValidate(baseId))
+      ? uuidv5(`${provider}|${casinoTransaction.roundId || ''}|${baseId}`, uuidv5.DNS)
+      : baseId
 
     return await publishCasinoBet({
       roundId: casinoTransaction.roundId || casinoTransaction.transactionId,
