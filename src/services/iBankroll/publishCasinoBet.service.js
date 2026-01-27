@@ -241,9 +241,16 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
       normalizedCurrency = normalizedCurrency + 'C'
     }
 
+    // For Vegas, ensure a UUID for transactionId (use DB UUID when provider ID is not a UUID)
+    const isVegas = provider === 'VegasSoftware'
+    const isUuid = (val) => typeof val === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val)
+    const resolvedTransactionId = (isVegas && !isUuid(casinoTransaction.transactionId))
+      ? String(casinoTransaction.id || '')
+      : casinoTransaction.transactionId
+
     return await publishCasinoBet({
       roundId: casinoTransaction.roundId || casinoTransaction.transactionId,
-      transactionId: casinoTransaction.transactionId,
+      transactionId: resolvedTransactionId,
       userId: parseInt(user.id, 10),
       amount: betAmount,
       payout: payoutAmount,
