@@ -18,8 +18,8 @@ class ModerationController {
       Logger.info('📡 Received start moderation request', { roomId, eventId, adminId })
 
       const callbackUrls = {
-        result: `${process.env.ADMIN_BACKEND_URL || 'http://localhost:9102'}/webhooks/moderation/result`,
-        status: `${process.env.ADMIN_BACKEND_URL || 'http://localhost:9102'}/webhooks/moderation/status`
+        result: `${process.env.ADMIN_BACKEND_URL}/webhooks/moderation/result`,
+        status: `${process.env.ADMIN_BACKEND_URL}/webhooks/moderation/status`
       }
 
       const service = new StartModerationService({

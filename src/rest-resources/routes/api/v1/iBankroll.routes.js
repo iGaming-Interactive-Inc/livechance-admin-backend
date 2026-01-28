@@ -91,4 +91,18 @@ iBankrollRoutes
     responseValidationMiddleware()
   )
 
+/**
+ * POST /api/v1/ibankroll/transactions
+ * Publish a deposit/withdrawal transaction to iBankroll Kafka
+ * Requires Basic Auth for internal service calls
+ */
+iBankrollRoutes
+  .route('/transactions')
+  .post(
+    contextMiddleware(),
+    basicAuthMiddleware(),
+    IBankrollController.publishTransaction,
+    responseValidationMiddleware()
+  )
+
 export default iBankrollRoutes

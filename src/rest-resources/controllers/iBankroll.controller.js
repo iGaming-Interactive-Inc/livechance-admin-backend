@@ -4,6 +4,7 @@ import { sendResponse } from '../../helpers/response.helpers.js'
 import { publishCasinoBet, publishCasinoBetFromTransaction } from '../../services/iBankroll/publishCasinoBet.service.js'
 import { aggregateCasinoBets } from '../../services/iBankroll/aggregateCasinoBets.service.js'
 import { publishUserWhitelist } from '../../services/iBankroll/publishUserWhitelist.service.js'
+import { publishTransaction } from '../../services/iBankroll/publishTransaction.service.js'
 import kafkaProducer from '../../libs/kafkaProducer.js'
 import config from '../../configs/app.config.js'
 import Logger from '../../libs/logger.js'
@@ -67,26 +68,38 @@ export default class IBankrollController {
       Logger.info(`Publishing casino bet from transactionId: ${transactionId}`)
 
       let transaction = null
-      if(req.body.provider_response.game === 'atomic_roulette') {
+      if (req.body.provider_response && req.body.provider_response.game === 'atomic_roulette') {
+        // Atomic roulette continues to use provider transactionId
         transaction = await req.context.dbModels.AtomicRouletteBet.findOne({
-          useMaster: true,
-          where: { transactionId }})
-      } else {
-        transaction = await req.context.dbModels.CasinoTransaction.findOne({
           useMaster: true,
           where: { transactionId }
         })
+      } else {
+        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+        if (uuidRegex.test(transactionId)) {
+          // If a UUID is provided, fetch by primary key
+          transaction = await req.context.dbModels.CasinoTransaction.findByPk(transactionId, {
+            useMaster: true
+          })
+        }
+        if (!transaction) {
+          // Fallback to provider transactionId lookup
+          transaction = await req.context.dbModels.CasinoTransaction.findOne({
+            useMaster: true,
+            where: { transactionId }
+          })
+        }
       }
-      
+
       if (!transaction) {
-console.log('✌️transaction --->', transaction);
+        console.log('✌️transaction --->', transaction)
         return sendResponse({ req, res, next }, {
           result: null,
           successful: false,
           serviceErrors: [{ message: 'Transaction not found' }]
         })
       }
-      
+
       console.log('========>transaction:', transaction)
       const result = await publishCasinoBetFromTransaction(transaction, req.body)
 
@@ -252,6 +265,54 @@ console.log('✌️transaction --->', transaction);
         successful: false,
         serviceErrors: [{ message: error.message }]
       })
+    }
+  }
+
+  /**
+   * POST /api/v1/ibankroll/transactions
+   * Publish a deposit/withdrawal transaction
+   * @static
+   * @param {object} req
+   * @param {object} res
+   * @param {function} next
+   */
+  static async publishTransaction (req, res, next) {
+    try {
+      Logger.info('Received transaction publish request:', req.body)
+      const defaultClientName = config.get('iBankroll.clientName')
+      const clientName = req.body.client_name || defaultClientName
+
+      // Basic sanitization to satisfy schema types
+      const amount = typeof req.body.amount === 'string' ? Number(req.body.amount) : req.body.amount
+      const processedAmount = typeof req.body.processed_amount === 'string' ? Number(req.body.processed_amount) : req.body.processed_amount
+      const currency = (req.body.currency || '').toString().toUpperCase()
+      const processedCurrency = req.body.processed_currency ? req.body.processed_currency.toString().toUpperCase() : req.body.processed_currency
+
+      const result = await publishTransaction({
+        transaction_id: req.body.transaction_id,
+        message_id: req.body.message_id,
+        client_name: clientName,
+        user_id: String(req.body.user_id),
+        type: req.body.type,
+        status: req.body.status,
+        amount,
+        currency,
+        processed_amount: processedAmount,
+        processed_currency: processedCurrency,
+        payment_method: req.body.payment_method,
+        payment_provider: req.body.payment_provider,
+        transaction_unix_timestamp: req.body.transaction_unix_timestamp,
+        metadata: req.body.metadata || {}
+      })
+
+      sendResponse({ req, res, next }, {
+        result,
+        successful: true,
+        serviceErrors: []
+      })
+    } catch (error) {
+      Logger.error('Error publishing transaction:', error)
+      next(error)
     }
   }
 }

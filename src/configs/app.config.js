@@ -449,6 +449,14 @@ const config = convict({
       default: '',
       env: 'KAFKA_PASSWORD'
     },
+    kafka: {
+      topic: {
+        doc: 'Kafka topic for iBankroll messages',
+        format: String,
+        default: 'client-livechance-bets',
+        env: 'KAFKA_TOPIC'
+      }
+    },
     environment: {
       doc: 'iBankroll environment (sandbox/production)',
       format: ['sandbox', 'production'],

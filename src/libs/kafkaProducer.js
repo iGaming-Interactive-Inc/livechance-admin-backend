@@ -186,6 +186,15 @@ class KafkaProducer {
   }
 
   /**
+   * Publish a payment transaction message
+   * @param {object} transactionData - Transaction data validated against schema
+   * @returns {Promise<object>}
+   */
+  async publishTransaction (transactionData) {
+    return this.publish('client-livechance-bets', 'transaction', transactionData)
+  }
+
+  /**
    * Disconnect Kafka producer
    * @returns {Promise<void>}
    */
