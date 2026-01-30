@@ -92,7 +92,6 @@ export default class IBankrollController {
       }
 
       if (!transaction) {
-        console.log('✌️transaction --->', transaction)
         return sendResponse({ req, res, next }, {
           result: null,
           successful: false,
