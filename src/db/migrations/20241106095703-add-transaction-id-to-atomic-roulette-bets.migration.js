@@ -8,9 +8,8 @@ export default ({
       allowNull: true,
       defaultValue: DataTypes.UUIDV4,
       unique: true,
-      field: 'transaction_id',
+      field: 'transaction_id'
     }, { schema: 'public' })
-
 
     // 2. Ensure pgcrypto extension is enabled for gen_random_uuid()
     await queryInterface.sequelize.query(
@@ -19,7 +18,7 @@ export default ({
 
     // 3. Backfill existing rows with generated UUIDs
     await queryInterface.sequelize.query(
-      `UPDATE "public"."atomic_roulette_bets" SET "transaction_id" = gen_random_uuid() WHERE "transaction_id" IS NULL;`
+      'UPDATE "public"."atomic_roulette_bets" SET "transaction_id" = gen_random_uuid() WHERE "transaction_id" IS NULL;'
     )
 
     // 3. Alter column to NOT NULL
@@ -28,7 +27,7 @@ export default ({
       allowNull: false,
       defaultValue: DataTypes.UUIDV4,
       unique: true,
-      field: 'transaction_id',
+      field: 'transaction_id'
     }, { schema: 'public' })
   },
 

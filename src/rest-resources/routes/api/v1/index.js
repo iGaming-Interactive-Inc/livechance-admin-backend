@@ -34,6 +34,7 @@ import vegasSoftwareAdminRoutes from './vegasSoftwareAdmin.routes'
 import moderationRoutes from './moderation.routes'
 import tequityOriginalsAdminRoutes from './tequityOriginalsAdmin.routes'
 import iBankrollRoutes from './iBankroll.routes'
+import rgsRoutes from './rgs.routes'
 
 const v1Router = express.Router()
 
@@ -72,4 +73,5 @@ v1Router.use('/vegas-software', vegasSoftwareAdminRoutes)
 v1Router.use('/moderation', moderationRoutes)
 v1Router.use('/tequity-originals', tequityOriginalsAdminRoutes)
 v1Router.use('/ibankroll', iBankrollRoutes)
+v1Router.use('/rgs', rgsRoutes)
 export default v1Router
