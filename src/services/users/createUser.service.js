@@ -156,6 +156,8 @@ export default class CreateUserService extends ServiceBase {
         appName: config.get('app.app_name'),
         name: userObj.userName || 'user'
       }
+      console.log('✌️verifyEmailUrl --->', verifyEmailUrl)
+      console.log('✌️emailData --->', emailData)
     }
 
     await axios.post(`${config.get('game_engine_url')}/api/v1/mail/send-mail`, {
