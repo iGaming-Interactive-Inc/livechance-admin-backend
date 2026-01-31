@@ -3,6 +3,7 @@ import { Op } from 'sequelize'
 import moment from 'moment'
 import ajv from '../../libs/ajv'
 import ServiceBase from '../../libs/serviceBase'
+import { TRANSACTION_STATUS } from '../../libs/constants'
 // import { USER_TYPES } from '../../libs/constants'
 
 const schema = {
@@ -43,7 +44,13 @@ export default class GetAllPaymentTransactionService extends ServiceBase {
     const { limit, offset, status, paymentMethod, currencyCode, userName, transactionType, sortingBy, sortingOrder, startDate, endDate, transactionId } = this.args
 
     const whereCondition1 = {
-      status,
+      ...(
+        status && status.toLowerCase() === 'success' ? {
+          status: {
+            [Op.in]: [TRANSACTION_STATUS.COMPLETED, TRANSACTION_STATUS.SUCCESS, TRANSACTION_STATUS.PAID]
+          }
+         } : { status }
+      ),
       // actioneeType: USER_TYPES.USER,
       paymentMethod,
       transactionType,
@@ -73,37 +80,47 @@ export default class GetAllPaymentTransactionService extends ServiceBase {
       where: filterTransactions,
       offset,
       limit,
-      include: [{
-        model: WalletModel,
-        as: 'sourceWallet',
-        include: [{
+      include: [
+        {
           model: CurrencyModel,
+          as: 'currency',
+          attributes: ['name', 'code'],
           where: filterCurrency,
-          attributes: ['name', 'code'],
-          as: 'currency'
-        }]
-      }, {
-        model: WalletModel,
-        as: 'targetWallet',
-        include: [{
-          model: CurrencyModel,
-          where: filterCurrency,
-          attributes: ['name', 'code'],
-          as: 'currency'
-        }]
-      }, {
-        model: WalletModel,
-        as: 'primaryWallet',
-        include: [{
-          model: CurrencyModel,
-          attributes: ['name', 'code'],
-          as: 'currency'
-        }]
-      }, {
-        model: UserModel,
-        attributes: ['firstName', 'lastName', 'userName'],
-        where: filterUser
-      }
+        },
+        // {
+        //   model: WalletModel,
+        //   as: 'sourceWallet',
+        //   include: [{
+        //     model: CurrencyModel,
+        //     where: filterCurrency,
+        //     attributes: ['name', 'code'],
+        //     as: 'currency'
+        //   }]
+        // },
+        // {
+        //   model: WalletModel,
+        //   as: 'targetWallet',
+        //   include: [{
+        //     model: CurrencyModel,
+        //     where: filterCurrency,
+        //     attributes: ['name', 'code'],
+        //     as: 'currency'
+        //   }]
+        // },
+        // {
+        //   model: WalletModel,
+        //   as: 'primaryWallet',
+        //   include: [{
+        //     model: CurrencyModel,
+        //     attributes: ['name', 'code'],
+        //     as: 'currency'
+        //   }]
+        // },
+        {
+          model: UserModel,
+          attributes: ['firstName', 'lastName', 'userName'],
+          where: filterUser
+        }
       ],
       order: [
         [sortingBy || 'createdAt', sortingOrder || 'DESC']

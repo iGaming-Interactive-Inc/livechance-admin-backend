@@ -101,7 +101,8 @@ export const TRANSACTION_STATUS = {
   PENDING: 'pending',
   SUCCESS: 'success',
   FAILED: 'failed',
-  COMPLETED: 'completed'
+  COMPLETED: 'completed',
+  PAID: 'paid'
 }
 
 export const PAYMENT_METHODS = {

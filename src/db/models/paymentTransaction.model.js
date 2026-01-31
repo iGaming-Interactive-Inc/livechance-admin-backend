@@ -165,6 +165,10 @@ export default (sequelize, DataTypes) => {
       foreignKey: 'primaryWalletId',
       as: 'primaryWallet'
     })
+    PaymentTransaction.belongsTo(models.Currency, {
+      foreignKey: 'currencyId',
+      as: 'currency'
+    })
   }
 
   return PaymentTransaction
