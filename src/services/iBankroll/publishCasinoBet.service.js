@@ -37,7 +37,7 @@ export const publishCasinoBet = async ({
   metadata = {},
   active = true,
   status = 'settled',
-  edge = 0,
+  edge,
   provider_type = 'casino',
   balance_before = 0,
   balance_after = 0

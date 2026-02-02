@@ -75,20 +75,12 @@ export default class IBankrollController {
           where: { transactionId }
         })
       } else {
-        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-        if (uuidRegex.test(transactionId)) {
-          // If a UUID is provided, fetch by primary key
-          transaction = await req.context.dbModels.CasinoTransaction.findByPk(transactionId, {
-            useMaster: true
-          })
-        }
-        if (!transaction) {
-          // Fallback to provider transactionId lookup
-          transaction = await req.context.dbModels.CasinoTransaction.findOne({
-            useMaster: true,
-            where: { transactionId }
-          })
-        }
+        // const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+        // Always look up by `transactionId` column (PK is BIGINT, not UUID)
+        transaction = await req.context.dbModels.CasinoTransaction.findOne({
+          useMaster: true,
+          where: { transactionId }
+        })
       }
 
       if (!transaction) {
