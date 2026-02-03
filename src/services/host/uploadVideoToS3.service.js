@@ -38,7 +38,7 @@ export default class UploadVideoToS3Service extends ServiceBase {
     AWS.config.update({
       accessKeyId: config.get('aws.s3.access_key_id'),
       secretAccessKey: config.get('aws.s3.secret_access_key'),
-      region: config.get('aws.s3.region')
+      region: process.env.AWS_REGION || config.get('aws.s3.region')
     })
 
     const s3 = new AWS.S3()

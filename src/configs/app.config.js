@@ -10,6 +10,13 @@ if (fs.existsSync('.env')) {
   }
 }
 
+// Ensure AWS SDK has a region to avoid reading ~/.aws/config when AWS_SDK_LOAD_CONFIG=1
+if (!process.env.AWS_REGION) {
+  // Prefer explicit S3 region env if provided
+  const fallbackRegion = process.env.AWS_S3_REGION
+  process.env.AWS_REGION = fallbackRegion
+}
+
 const config = convict({
   app: {
     name: {

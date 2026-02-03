@@ -74,7 +74,7 @@ export default class UpdateBannerService extends ServiceBase {
       await AWS.config.update({
         accessKeyId: config.get('aws.s3.access_key_id') || null,
         secretAccessKey: config.get('aws.s3.secret_access_key') || null,
-        region: config.get('aws.s3.region')
+        region: process.env.AWS_REGION || config.get('aws.s3.region')
       })
 
       files.forEach(file => {
