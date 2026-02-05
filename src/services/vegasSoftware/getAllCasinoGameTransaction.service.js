@@ -1,3 +1,18 @@
+/**
+ * Get All Casino Game Transactions Service
+ *
+ * Purpose:
+ * - Retrieve paginated casino transactions with filters on date range,
+ *   currency, status, transaction type/id, actionee, and user name.
+ * - Include associated game, user, and currency details for context.
+ *
+ * Inputs:
+ * - `limit`, `offset`, `status`, `currencyCode`, `transactionType`, `transactionId`,
+ *   `sortingBy`, `sortingOrder`, `startDate`, `endDate`, `actioneeId`, `userName`.
+ *
+ * Outputs:
+ * - `{ count, rows }` with transactions serialized to JSON.
+ */
 import _ from 'lodash'
 import { Op } from 'sequelize'
 import moment from 'moment'
@@ -25,10 +40,18 @@ const schema = {
 const constraints = ajv.compile(schema)
 
 export default class GetAllCasinoGameTransaction extends ServiceBase {
+  /**
+   * AJV constraints for validating incoming arguments.
+   */
   get constraints () {
     return constraints
   }
 
+  /**
+   * Execute transaction query with dynamic filters and associations.
+   * Applies date range with day boundaries and case-insensitive userName match.
+   * @returns {object} `{ count, rows }` of transactions.
+   */
   async run () {
     const {
       dbModels: {
@@ -43,6 +66,7 @@ export default class GetAllCasinoGameTransaction extends ServiceBase {
 
     const { limit, offset, status, currencyCode, transactionType, sortingBy, actioneeId, userName, sortingOrder, startDate, endDate, transactionId } = this.args
 
+    // Main transaction filters: status, actionee, type, id, and optional date range
     const whereCondition1 = {
       status,
       actioneeId,
@@ -54,6 +78,7 @@ export default class GetAllCasinoGameTransaction extends ServiceBase {
         ? { createdAt: { [Op.between]: [moment(startDate).startOf('day'), moment(endDate).endOf('day')] } }
         : {})
     }
+    // Currency association filter by currency code
     const whereCondition2 = {
       code: currencyCode
     }
@@ -65,9 +90,7 @@ export default class GetAllCasinoGameTransaction extends ServiceBase {
       where: filterTransactions,
       offset,
       limit,
-      // include: [{
-      //   model: WalletModel,
-      //   as: 'sourceWallet',
+      // Join game, user, and currency; userName supports case-insensitive partial match
       include: [
         { model: CasinoGameModel, attributes: ['gameName'], as: 'casinoGame' },
         {
@@ -95,7 +118,7 @@ export default class GetAllCasinoGameTransaction extends ServiceBase {
         attributes: ['name', 'code'],
         as: 'currency'
       }],
-      // }],
+      // Ordering on provided column with fallback to createdAt; DESC by default
       order: [
         [sortingBy || 'createdAt', sortingOrder || 'DESC']
       ],

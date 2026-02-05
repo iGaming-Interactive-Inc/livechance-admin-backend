@@ -1,7 +1,22 @@
+/**
+ * Vegas Software Integration Status Service
+ *
+ * Purpose:
+ * - Report current integration status and configuration presence for
+ *   Vegas Software.
+ * - Provide reference endpoints and wallet callback routes.
+ *
+ * Output:
+ * - `{ status: 'success', data: { integration, status, timestamp, configuration, endpoints, walletCallbacks } }`
+ * - On error: standardized error via `addError`.
+ */
 import ServiceBase from '../../libs/serviceBase'
 import config from '../../configs/app.config'
 
 export default class GetStatusService extends ServiceBase {
+  /**
+   * Return integration status and configuration readiness flags.
+   */
   async run () {
     try {
       const apiKey = config.get('vegasSoftware.apiKey')
@@ -14,6 +29,7 @@ export default class GetStatusService extends ServiceBase {
         integration: 'Vegas Software',
         status: 'active',
         timestamp: new Date().toISOString(),
+        // Configuration readiness: marks each required value as configured/missing
         configuration: {
           baseHost: baseHost ? 'configured' : 'missing',
           apiKey: apiKey ? 'configured' : 'missing',
@@ -21,10 +37,12 @@ export default class GetStatusService extends ServiceBase {
           siteId: siteId ? 'configured' : 'missing',
           gameLaunchBaseUrl: gameLaunchBaseUrl ? 'configured' : 'missing'
         },
+        // Reference endpoints for aggregator games and game launch base URL
         endpoints: {
           games: `${baseHost}/provider/get_aggregator_games`,
           gameLaunch: gameLaunchBaseUrl
         },
+        // Wallet callback endpoints expected by the integration
         walletCallbacks: {
           baseUrl: `${baseHost}/api/v1/vegas-software`,
           endpoints: [

@@ -105,40 +105,41 @@ export default class VegasGameImportService extends ServiceBase {
   }
 
   async createProvider (providers, vegasSoftwareAggregator) {
-    // Ensure all providers exist; do not return early inside the loop
     for (const provider of providers) {
-      const existing = await this.context.sequelize.models.GameProvider.findOne({
-        where: { name: provider }
+      const checkProviderExist = await this.context.sequelize.models.GameProvider.findOne({
+        where: {
+          name: provider
+        }
       })
-      if (!existing) {
-        await this.context.sequelize.models.GameProvider.create({
+      if (!checkProviderExist) {
+        const createProvider = await this.context.sequelize.models.GameProvider.create({
           name: provider,
           code: provider,
           status: true,
           gameAggregatorId: vegasSoftwareAggregator.id
         })
+        return createProvider.toJSON()
       }
     }
   }
 
   async createCategory (categories) {
-    // Ensure all categories exist; do not return early inside the loop
     for (const category of categories) {
-      const existing = await this.context.sequelize.models.GameCategory.findOne({
+      const checkCategoryExist = await this.context.sequelize.models.GameCategory.findOne({
         where: {
           gameCategory: { [Op.eq]: category }
         }
       })
-      if (!existing) {
+      if (!checkCategoryExist) {
         const categoryId = await this.context.sequelize.models.GameCategory.count() + 1
-        await this.context.sequelize.models.GameCategory.create({
+        const createCategory = await this.context.sequelize.models.GameCategory.create({
           id: categoryId,
           gameCategory: category,
           type: 'casino',
           status: true,
           isVisible: true
         })
-        this.importStats.newCategories += 1
+        return createCategory.toJSON()
       }
     }
   }
@@ -191,67 +192,43 @@ export default class VegasGameImportService extends ServiceBase {
    */
   async createGame (game) {
     try {
-      if (game.provider === 'bgaming' && game.rtp === 0) {
-        console.log('✌️game --->', game)
-      }
-      // console.log(`✌️Processing game: ${game.game_id} - ${game.game_name}`,game)
+      // console.log(`Processing game: ${game.game_id} - ${game.game_name}`,game)
 
       const gameId = await this.context.sequelize.models.CasinoGame.count() + 1
-
-      // Ensure provider exists
-      let provider = await this.context.sequelize.models.GameProvider.findOne({
-        where: { name: { [Op.eq]: game.provider } },
+      const providerId = await this.context.sequelize.models.GameProvider.findOne({
+        where: {
+          name: { [Op.eq]: game.provider }
+        },
         attributes: ['id', 'gameAggregatorId']
-      })
-      if (!provider) {
-        // Create aggregator if needed, then provider
-        const aggregator = await this.createAggregator('Vegas Software')
-        provider = await this.context.sequelize.models.GameProvider.create({
-          name: game.provider,
-          code: game.provider,
-          status: true,
-          gameAggregatorId: aggregator.id
-        })
-        // Normalize to plain object with required attrs
-        provider = { id: provider.id, gameAggregatorId: aggregator.id }
-      }
 
-      // Ensure category exists
-      let category = await this.context.sequelize.models.GameCategory.findOne({
-        where: { gameCategory: { [Op.eq]: game.game_type } },
+      })
+      const categoryId = await this.context.sequelize.models.GameCategory.findOne({
+        where: {
+          gameCategory: { [Op.eq]: game.game_type }
+        },
         attributes: ['id']
       })
-      if (!category) {
-        const categoryId = await this.context.sequelize.models.GameCategory.count() + 1
-        category = await this.context.sequelize.models.GameCategory.create({
-          id: categoryId,
-          gameCategory: game.game_type,
-          type: 'casino',
-          status: true,
-          isVisible: true
-        })
-      }
+      // console.log(categoryId,"categoryId")
+      // console.log(providerId,"providerId")
 
       const createdGame = await this.context.sequelize.models.CasinoGame.create({
         id: gameId,
         title: game.game_name,
         image: game.image_url,
-        gameCategoryId: category.id,
+        gameCategoryId: categoryId.id,
         gameName: game.game_name,
         gameCode: game.game_id.toString(),
-        hasDemo: Array.isArray(game.modes) ? game.modes.includes('Demo') : false,
-        providerId: provider.id,
-        gameAggregatorId: provider.gameAggregatorId,
+        hasDemo: game.modes.includes('Demo'),
+        providerId: providerId.id,
+        gameAggregatorId: providerId.gameAggregatorId,
         status: true,
-        rtp: game.rtp,
+        rtp: game.game_rtp,
         volatility: this.mapVolatilityToNumber(game.game_volatility),
         features: game.game_features,
         themes: game.game_themes,
         bonusTypes: game.game_bonus_types,
         similarGamesCategory: game.game_tags
       })
-
-      this.importStats.newGames += 1
       return createdGame.toJSON()
     } catch (error) {
       console.error('Error creating game:', error)

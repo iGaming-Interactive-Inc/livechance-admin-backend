@@ -1,3 +1,19 @@
+/**
+ * List Casino Games Service
+ *
+ * Purpose:
+ * - Retrieve paginated casino games with optional filters on name/code/status
+ *   and mandatory category match.
+ * - Include aggregator, provider, and category associations.
+ *
+ * Inputs:
+ * - `gameCategory` (string), `limit` (string/number), `offset` (string/number),
+ *   `gameName` (string, partial), `gameCode` (string, partial), `status` (string/boolean).
+ *
+ * Outputs:
+ * - `{ count, rows }` with rows serialized to JSON.
+ * - `addError('RecordNotFoundErrorType', ...)` when no records match.
+ */
 import ServiceBase from '../../libs/serviceBase'
 import ajv from '../../libs/ajv'
 import _ from 'lodash'
@@ -18,10 +34,18 @@ const schema = {
 const constraints = ajv.compile(schema)
 
 export default class ListCasinoGamesService extends ServiceBase {
+  /**
+   * AJV constraints for validating incoming arguments.
+   */
   get constraints () {
     return constraints
   }
 
+  /**
+   * Execute filtered, paginated query for casino games with joined associations.
+   * Builds case-insensitive partial matches for `gameName` and `gameCode`.
+   * @returns {object} `{ count, rows }` or a standardized error via `addError`.
+   */
   async run () {
     const {
       dbModels: { CasinoGame: CasinoGameModel, GameProvider: GameProviderModel, GameCategory: GameCategoryModel, GameAggregator: GameAggregatorModel }
@@ -29,9 +53,11 @@ export default class ListCasinoGamesService extends ServiceBase {
 
     const { limit, offset, gameName, gameCode, status } = this.args
 
+    // Category filter applied on the joined category association
     const whereCondition = {
       gameCategory: this.args.gameCategory
     }
+    // Main query filters: status and optional partial name/code
     const whereCondition1 = {
       status,
       ...((gameName)
@@ -48,6 +74,7 @@ export default class ListCasinoGamesService extends ServiceBase {
       const casinoGameDetails = await CasinoGameModel.findAndCountAll({
         where: filterCategory1,
         include: [
+          // Join aggregator/provider/category for display context
           { model: GameAggregatorModel, attributes: ['name', 'id', 'status'], as: 'aggregator' },
           { model: GameProviderModel, attributes: ['name', 'gameAggregatorId', 'logo', 'status', 'id'], as: 'provider' },
           { model: GameCategoryModel, where: filterCategory, attributes: ['gameCategory', 'image', 'status', 'id'], as: 'gameCategory' }
