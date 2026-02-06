@@ -8,7 +8,7 @@ export default ({
    *
    * @param {import('sequelize').QueryInterface} queryInterface
    */
-  async up (queryInterface) {
+  async up(queryInterface) {
     await queryInterface.bulkInsert('crm_templates', [
       {
         category: EMAIL_TEMPLATE_CATEGORY.WELCOME_ONBOARD,
@@ -1767,11 +1767,190 @@ export default ({
         scheduled_at: null,
         created_at: new Date(),
         updated_at: new Date()
+      },
+      {
+        category: EMAIL_TEMPLATE_CATEGORY.ADMIN_CREATED,
+        subject: 'Welcome Admin Onboard',
+        content: `<!doctype html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <title>Admin User Onboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
+  <style>
+      html, body {
+          margin: 0 !important;
+          padding: 0 !important;
+          width: 100% !important;
+          height: 100% !important;
+          font-family: "Montserrat", sans-serif;
+          font-optical-sizing: auto;
+          font-style: normal;
+      }
+
+      * {
+          -ms-text-size-adjust: 100%;
+          -webkit-text-size-adjust: 100%
+      }
+
+      table, td {
+          mso-table-lspace: 0pt !important;
+          mso-table-rspace: 0pt !important;
+          border-collapse: collapse !important
+      }
+
+      img {
+          border: 0;
+          outline: none;
+          text-decoration: none;
+          -ms-interpolation-mode: bicubic;
+          display: block
+      }
+
+      a {
+          text-decoration: none
+      }
+
+      /* iOS blue links */
+      a[x-apple-data-detectors] {
+          color: inherit !important;
+          text-decoration: none !important
+      }
+
+      /* Mobile */
+      @media screen and (max-width: 600px) {
+          .container {
+              width: 100% !important
+          }
+
+          .px {
+              padding-left: 16px !important;
+              padding-right: 16px !important
+          }
+
+          .py {
+              padding-top: 16px !important;
+              padding-bottom: 16px !important
+          }
+
+          .btn a {
+              width: 100% !important
+          }
+      }
+  </style>
+</head>
+<body class="bg" style="margin:0;background:white;">
+<!-- Preheader (hidden) -->
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">
+  Click to verify your email address.
+</div>
+
+<center style="width:100%;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+         style="background:white; width: 100%;">
+    <tr>
+      <td align="center">
+
+        <!-- Header bar -->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td align="center"
+                style="background:#020922;padding:20px 24px; border-top-left-radius:24px; border-top-right-radius:24px;">
+              <!-- Logo: replace src with your hosted asset -->
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" valign="middle" style="padding:0 8px">
+                    <img src="https://livechance-stage-storage.s3.us-east-1.amazonaws.com/assets/Logos/logoFull.png" height="37px"/>
+                 </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Outer container -->
+        <table style="width: 100%">
+          <tr>
+            <td width="100%" align="center" style="background-color: #E8EDFF; padding: 24px 0;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                     style="max-width:550px;">
+                <tr>
+                  <td style="height:24px;line-height:24px">&nbsp;</td>
+                </tr>
+
+                <!-- Card -->
+                <tr>
+                  <td class="px py card" style="background:#FFFFFF;border-radius:24px;padding:24px 24px 8px 24px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <!-- Greeting -->
+                      <tr>
+                        <td class="txt"
+                            style="font-size:28px;font-weight:700;line-height:32px;color:#000000;padding-bottom:12px;">
+                          Hey <%= name %>,
+                        </td>
+                      </tr>
+                      <!-- Body -->
+                      <tr>
+                        <td class="txt"
+                            style="font-size:16px;font-weight:500;line-height:22px;color:#000000;padding-bottom:18px;">
+                          You have been registered as admin on LiveChance.
+                        </td>
+                      </tr>
+
+                      <!-- Help -->
+                      <tr>
+                        <td style="padding-top:18px;padding-bottom:16px;">
+                          <span class="txt"
+                                style="font-size:16px;font-weight:500;line-height:22px;color:#000000;">Need help?</span>
+                          &nbsp;
+                          <a href="https://livechance.com/support"
+                             style="font-size:16px;font-weight:600;line-height:22px;color:#1D28C1;">Contact
+                            our support team</a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td style="height:24px;line-height:16px">&nbsp;</td>
+                </tr>
+
+                <!-- Footer -->
+                <tr>
+                  <td align="center" style="padding:0 24px 20px;">
+                    <div class="footer"
+                         style="font-size:16px;font-weight:600;line-height:21px;color:#0F7F84;">
+                      Sent by LiveChance @livechanceofficial
+                    </div>
+                  </td>
+                </tr>
+
+              </table>
+            </td>
+          </tr>
+        </table>
+        <!-- /Outer container -->
+
+      </td>
+    </tr>
+  </table>
+</center>
+</body>
+</html>`,
+        scheduled_at: null,
+        created_at: new Date(),
+        updated_at: new Date()
       }
     ])
   },
 
-  async down (queryInterface, DataTypes) {
+  async down(queryInterface, DataTypes) {
     await queryInterface.bulkDelete('crm_templates', null, {})
   }
 })

@@ -80,7 +80,7 @@ export default class CreateAdminUserService extends ServiceBase {
     )
 
     const crmTemplate = await CrmTemplateModel.findOne({
-      where: { category: EMAIL_TEMPLATE_CATEGORY.WELCOME_ONBOARD },
+      where: { category: EMAIL_TEMPLATE_CATEGORY.ADMIN_CREATED },
       transaction: sequelizeTransaction
     })
 
