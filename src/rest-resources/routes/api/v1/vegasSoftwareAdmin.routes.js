@@ -92,6 +92,17 @@ vegasSoftwareAdminRoutes
     responseValidationMiddleware()
   )
 
+// Update casino game providerType
+vegasSoftwareAdminRoutes
+  .route('/update-casino-game-providerType')
+  .put(
+    contextMiddleware(true),
+    authenticationMiddleWare,
+    requestValidationMiddleware(),
+    VegasSoftwareAdminController.updateCasinoGameProviderType,
+    responseValidationMiddleware()
+  )
+
 vegasSoftwareAdminRoutes
   .route('/casino-transactions')
   .get(

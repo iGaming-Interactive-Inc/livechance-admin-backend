@@ -7,6 +7,7 @@ import GetStatusService from '../../services/vegasSoftware/getStatus.service'
 import TestConnectionService from '../../services/vegasSoftware/testConnection.service'
 import GetAllCasinoGameTransaction from '../../services/vegasSoftware/getAllCasinoGameTransaction.service'
 import UpdateCasinoGameStatusService from '../../services/vegasSoftware/updateCasinoGameStatus.service'
+import UpdateCasinoGameProviderTypeService from '../../services/vegasSoftware/updateCasinoGameProviderType.service'
 /**
  * Vegas Software Admin Controller
  *
@@ -115,6 +116,24 @@ export default class VegasSoftwareAdminController {
   static async updateCasinoGameStatus (req, res, next) {
     try {
       const { result, successful, errors } = await UpdateCasinoGameStatusService.execute(req.body, req.context)
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+    * Controller method to handle the request for /update-casino-game-providerType path
+    *
+    * @static
+    * @param {object} req - object contains all the request params sent from the client
+    * @param {object} res - object contains all the response params sent to the client
+    * @param {function} next - function to execute next middleware
+    * @memberof VegasSoftwareAdminController
+    */
+  static async updateCasinoGameProviderType (req, res, next) {
+    try {
+      const { result, successful, errors } = await UpdateCasinoGameProviderTypeService.execute(req.body, req.context)
       sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
     } catch (error) {
       next(error)
