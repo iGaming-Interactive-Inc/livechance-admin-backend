@@ -78,7 +78,7 @@
       "description": "Type of casino game",
       "minLength": 1,
       "maxLength": 100,
-      "examples": ["roulette", "slots", "blackjack", "crash", "mines"]
+      "examples": [ "slots", "blackjack", "baccarat","roulette", "game-shows"]
     },
     "session_id": {
       "type": "string",

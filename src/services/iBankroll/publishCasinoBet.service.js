@@ -38,7 +38,7 @@ export const publishCasinoBet = async ({
   active = true,
   status = 'settled',
   edge,
-  provider_type = 'casino',
+  provider_type,
   balance_before = 0,
   balance_after = 0
 }) => {
@@ -134,6 +134,7 @@ export const publishCasinoBet = async ({
  * @returns {Promise<object>} - Kafka publish result
  */
 export const publishCasinoBetFromTransaction = async (casinoTransaction, options = {}) => {
+  console.log('✌️options --->', options)
   console.log('publishCasinoBetFromTransaction called with transaction:', casinoTransaction)
   try {
     // Support both tequity (actioneeId) and atomic roulette (userId) bets
