@@ -131,7 +131,10 @@ export const DEFAULT_GAME_ID = {
   COIN_FLIP: 12,
   HILO: 13,
   PLINKO: 14,
-  WHEEL: 15
+  WHEEL: 15,
+  slider: 16,
+  dragonstower: 17,
+  crosstheroad: 18
 }
 
 export const USER_TYPES = {
