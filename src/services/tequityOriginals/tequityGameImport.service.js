@@ -135,21 +135,16 @@ export default class TequityGameImportService extends ServiceBase {
    * Create providers
    */
   async createProvider (providers, tequityOriginalsAggregator) {
-    for (const provider of providers) {
-      const checkProviderExist = await this.context.sequelize.models.GameProvider.findOne({
-        where: {
-          name: provider
-        }
-      })
-
-      if (!checkProviderExist) {
-        await this.context.sequelize.models.GameProvider.create({
-          name: provider,
-          code: provider.toLowerCase().replace(/\s+/g, '_'),
+    for (const name of providers) {
+      await this.context.sequelize.models.GameProvider.findOrCreate({
+        where: { name },
+        defaults: {
+          name,
+          code: name.toLowerCase().replace(/\s+/g, '_'),
           status: true,
           gameAggregatorId: tequityOriginalsAggregator.id
-        })
-      }
+        }
+      })
     }
   }
 
@@ -157,24 +152,17 @@ export default class TequityGameImportService extends ServiceBase {
    * Create categories
    */
   async createCategory (categories) {
-    for (const category of categories) {
-      const checkCategoryExist = await this.context.sequelize.models.GameCategory.findOne({
-        where: {
-          gameCategory: { [Op.eq]: category }
-        }
-      })
-
-      if (!checkCategoryExist) {
-        const categoryId = await this.context.sequelize.models.GameCategory.count() + 1
-        await this.context.sequelize.models.GameCategory.create({
-          id: categoryId,
-          gameCategory: category,
+    for (const gameCategory of categories) {
+      const [, created] = await this.context.sequelize.models.GameCategory.findOrCreate({
+        where: { gameCategory },
+        defaults: {
+          gameCategory,
           type: 'tequity-casino',
           status: true,
           isVisible: true
-        })
-        this.importStats.newCategories++
-      }
+        }
+      })
+      if (created) this.importStats.newCategories++
     }
   }
 
@@ -262,32 +250,39 @@ export default class TequityGameImportService extends ServiceBase {
    */
   async createGame (game, tequityOriginalsAggregator) {
     try {
-      const gameId = await this.context.sequelize.models.CasinoGame.count() + 1
-
       // Always use 'tequity' provider for all Tequity Originals games
-      const providerId = await this.context.sequelize.models.GameProvider.findOne({
+      const provider = await this.context.sequelize.models.GameProvider.findOne({
         where: {
           name: { [Op.eq]: 'tequity' }
-        }
+        },
+        attributes: ['id', 'gameAggregatorId'],
+        raw: true
       })
 
-      const categoryId = await this.context.sequelize.models.GameCategory.findOne({
+      const category = await this.context.sequelize.models.GameCategory.findOne({
         where: {
           gameCategory: 'tequity_originals'
-        }
+        },
+        attributes: ['id'],
+        raw: true
       })
+      if (!provider) {
+        throw new Error('ProviderNotFound: tequity')
+      }
+      if (!category) {
+        throw new Error('CategoryNotFound: tequity_originals')
+      }
 
       await this.context.sequelize.models.CasinoGame.create({
-        id: gameId,
         title: game.title || game.game,
         gameName: game.title || game.game,
         gameCode: game.game,
-        providerId: providerId ? providerId.id : null,
-        gameCategoryId: categoryId ? categoryId.id : null,
-        gameAggregatorId: tequityOriginalsAggregator ? tequityOriginalsAggregator.id : null,
-        thumbnail: null, // Tequity doesn't provide thumbnails in this API
-        description: null, // Tequity doesn't provide descriptions in this API
-        status: 1, // Default to active
+        providerId: provider.id,
+        gameCategoryId: category.id,
+        gameAggregatorId: tequityOriginalsAggregator ? tequityOriginalsAggregator.id : provider.gameAggregatorId,
+        thumbnail: null,
+        description: null,
+        status: 1,
         isVisible: true,
         isFeatured: false,
         rtp: 95,

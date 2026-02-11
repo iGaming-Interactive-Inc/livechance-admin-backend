@@ -103,6 +103,17 @@ vegasSoftwareAdminRoutes
     responseValidationMiddleware()
   )
 
+// Update casino game RTP
+vegasSoftwareAdminRoutes
+  .route('/update-casino-game-rtp')
+  .put(
+    contextMiddleware(true),
+    authenticationMiddleWare,
+    requestValidationMiddleware(),
+    VegasSoftwareAdminController.updateCasinoGameRtp,
+    responseValidationMiddleware()
+  )
+
 vegasSoftwareAdminRoutes
   .route('/casino-transactions')
   .get(
