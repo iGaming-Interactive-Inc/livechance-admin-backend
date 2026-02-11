@@ -290,6 +290,7 @@ export default class TequityGameImportService extends ServiceBase {
         status: 1, // Default to active
         isVisible: true,
         isFeatured: false,
+        rtp: 95,
         extraData: {
           importedAt: new Date().toISOString(),
           originalData: game

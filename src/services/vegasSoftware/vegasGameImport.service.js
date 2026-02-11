@@ -105,42 +105,30 @@ export default class VegasGameImportService extends ServiceBase {
   }
 
   async createProvider (providers, vegasSoftwareAggregator) {
-    for (const provider of providers) {
-      const checkProviderExist = await this.context.sequelize.models.GameProvider.findOne({
-        where: {
-          name: provider
-        }
-      })
-      if (!checkProviderExist) {
-        const createProvider = await this.context.sequelize.models.GameProvider.create({
-          name: provider,
-          code: provider,
+    for (const name of providers) {
+      await this.context.sequelize.models.GameProvider.findOrCreate({
+        where: { name },
+        defaults: {
+          name,
+          code: name,
           status: true,
           gameAggregatorId: vegasSoftwareAggregator.id
-        })
-        return createProvider.toJSON()
-      }
+        }
+      })
     }
   }
 
   async createCategory (categories) {
-    for (const category of categories) {
-      const checkCategoryExist = await this.context.sequelize.models.GameCategory.findOne({
-        where: {
-          gameCategory: { [Op.eq]: category }
-        }
-      })
-      if (!checkCategoryExist) {
-        const categoryId = await this.context.sequelize.models.GameCategory.count() + 1
-        const createCategory = await this.context.sequelize.models.GameCategory.create({
-          id: categoryId,
-          gameCategory: category,
+    for (const gameCategory of categories) {
+      await this.context.sequelize.models.GameCategory.findOrCreate({
+        where: { gameCategory },
+        defaults: {
+          gameCategory,
           type: 'casino',
           status: true,
           isVisible: true
-        })
-        return createCategory.toJSON()
-      }
+        }
+      })
     }
   }
 
@@ -159,7 +147,6 @@ export default class VegasGameImportService extends ServiceBase {
         }
       }
 
-      console.log('Fetching games from Vegas Software API...')
       const response = await axios.post(
         `${config.get('vegasSoftware.baseHost')}/provider/get_aggregator_games`,
         requestPayload,
@@ -193,41 +180,44 @@ export default class VegasGameImportService extends ServiceBase {
   async createGame (game) {
     try {
       // console.log(`Processing game: ${game.game_id} - ${game.game_name}`,game)
-
-      const gameId = await this.context.sequelize.models.CasinoGame.count() + 1
-      const providerId = await this.context.sequelize.models.GameProvider.findOne({
+      const provider = await this.context.sequelize.models.GameProvider.findOne({
         where: {
           name: { [Op.eq]: game.provider }
         },
-        attributes: ['id', 'gameAggregatorId']
-
+        attributes: ['id', 'gameAggregatorId'],
+        raw: true
       })
-      const categoryId = await this.context.sequelize.models.GameCategory.findOne({
+      const category = await this.context.sequelize.models.GameCategory.findOne({
         where: {
           gameCategory: { [Op.eq]: game.game_type }
         },
-        attributes: ['id']
+        attributes: ['id'],
+        raw: true
       })
-      // console.log(categoryId,"categoryId")
-      // console.log(providerId,"providerId")
+
+      if (!provider) {
+        throw new Error(`ProviderNotFound: ${game.provider}`)
+      }
+      if (!category) {
+        throw new Error(`CategoryNotFound: ${game.game_type}`)
+      }
 
       const createdGame = await this.context.sequelize.models.CasinoGame.create({
-        id: gameId,
-        title: game.game_name,
+        title: game.game_name || game.title,
         image: game.image_url,
-        gameCategoryId: categoryId.id,
-        gameName: game.game_name,
-        gameCode: game.game_id.toString(),
-        hasDemo: game.modes.includes('Demo'),
-        providerId: providerId.id,
-        gameAggregatorId: providerId.gameAggregatorId,
-        status: true,
-        rtp: game.game_rtp,
-        volatility: this.mapVolatilityToNumber(game.game_volatility),
-        features: game.game_features,
-        themes: game.game_themes,
-        bonusTypes: game.game_bonus_types,
-        similarGamesCategory: game.game_tags
+        gameCategoryId: category.id,
+        gameName: game.game_name || game.title,
+        gameCode: String(game.game_id),
+        hasDemo: Array.isArray(game.modes) ? game.modes.includes('Demo') : false,
+        providerId: provider.id,
+        gameAggregatorId: provider.gameAggregatorId,
+        status: Boolean(game.status ?? true),
+        rtp: game.rtp,
+        volatility: this.mapVolatilityToNumber(game.volatility ?? game.volatality),
+        features: Array.isArray(game.game_features) ? game.game_features : [],
+        themes: Array.isArray(game.game_themes) ? game.game_themes : [],
+        bonusTypes: Array.isArray(game.game_bonus_types) ? game.game_bonus_types : [],
+        similarGamesCategory: Array.isArray(game.tags) ? game.tags : []
       })
       return createdGame.toJSON()
     } catch (error) {
