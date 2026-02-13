@@ -4,6 +4,7 @@ import kafkaProducer from '../../libs/kafkaProducer.js'
 import { validateWhitelistUserMessage, validateAction } from './validators/whitelistUserValidator.js'
 import { IBankrollPublishError } from '../../errors/iBankroll.error.js'
 import Logger from '../../libs/logger.js'
+import config from '../../configs/app.config.js'
 
 /**
  * Publish user whitelist update to iBankroll Kafka
@@ -19,6 +20,7 @@ export const publishUserWhitelist = async ({
   userId,
   username,
   action,
+  whitelisted,
   timestamp,
   metadata = {}
 }) => {
@@ -30,21 +32,21 @@ export const publishUserWhitelist = async ({
       throw new IBankrollPublishError('userId must be a number')
     }
 
-    if (!username || typeof username !== 'string') {
-      throw new IBankrollPublishError('username must be a non-empty string')
-    }
-
     if (!timestamp || typeof timestamp !== 'number') {
       throw new IBankrollPublishError('timestamp must be a number')
     }
 
+    if (typeof whitelisted !== 'boolean') {
+      throw new IBankrollPublishError('whitelisted must be a boolean')
+    }
+
     // Build whitelist message
+    const status = whitelisted ? 'listed' : 'unlisted'
     const whitelistMessage = {
-      user_id: userId,
-      username,
-      timestamp,
-      action,
-      ...metadata
+      type: 'whitelist-user',
+      user_id: String(userId),
+      status,
+      timestamp
     }
 
     // Validate against JSON schema
@@ -52,12 +54,13 @@ export const publishUserWhitelist = async ({
 
     Logger.info('Publishing user whitelist to iBankroll:', {
       user_id: userId,
-      username,
-      action
+      status
     })
 
     // Publish to Kafka
-    const result = await kafkaProducer.publishUserWhitelist(validatedMessage)
+    const topic = config.get('iBankroll.kafka.topic')
+    const key = 'whitelist-user'
+    const result = await kafkaProducer.publish(topic, key, validatedMessage)
 
     Logger.info('User whitelist published successfully:', {
       user_id: userId,
@@ -69,7 +72,7 @@ export const publishUserWhitelist = async ({
       success: true,
       message: 'User whitelist published to iBankroll',
       user_id: userId,
-      action,
+      status,
       kafka_result: result
     }
   } catch (error) {
@@ -99,6 +102,12 @@ export const publishUserWhitelistFromUser = async (user, action) => {
       throw new IBankrollPublishError('User instance is required')
     }
 
+    const parsedUserId = typeof user.id === 'number' ? user.id : Number(user.id)
+
+    if (!Number.isSafeInteger(parsedUserId) || parsedUserId <= 0) {
+      throw new IBankrollPublishError('userId must be a positive safe integer')
+    }
+
     const metadata = {}
 
     // Add optional fields if available
@@ -119,9 +128,10 @@ export const publishUserWhitelistFromUser = async (user, action) => {
     }
 
     return await publishUserWhitelist({
-      userId: user.id,
+      userId: parsedUserId,
       username: user.userName || user.email || `user_${user.id}`,
       action,
+      whitelisted: typeof user.whitelisted === 'boolean' ? user.whitelisted : true,
       timestamp: Math.floor(Date.now() / 1000),
       metadata
     })
@@ -155,6 +165,7 @@ export const batchPublishUserWhitelist = async (users) => {
           userId: userWithAction.userId,
           username: userWithAction.username,
           action: userWithAction.action,
+          whitelisted: userWithAction.whitelisted,
           timestamp: userWithAction.timestamp || Math.floor(Date.now() / 1000),
           metadata: userWithAction.metadata || {}
         })

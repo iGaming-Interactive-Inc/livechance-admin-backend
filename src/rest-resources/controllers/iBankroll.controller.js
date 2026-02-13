@@ -4,6 +4,7 @@ import { sendResponse } from '../../helpers/response.helpers.js'
 import { publishCasinoBet, publishCasinoBetFromTransaction } from '../../services/iBankroll/publishCasinoBet.service.js'
 import { aggregateCasinoBets } from '../../services/iBankroll/aggregateCasinoBets.service.js'
 import { publishUserWhitelist } from '../../services/iBankroll/publishUserWhitelist.service.js'
+import { IBankrollValidationError } from '../../errors/iBankroll.error.js'
 import { publishTransaction } from '../../services/iBankroll/publishTransaction.service.js'
 import kafkaProducer from '../../libs/kafkaProducer.js'
 import config from '../../configs/app.config.js'
@@ -143,22 +144,118 @@ export default class IBankrollController {
     try {
       Logger.info('Received user whitelist publish request:', req.body)
 
-      // Map request body (snake_case) to service parameters (camelCase)
-      const result = await publishUserWhitelist({
-        userId: req.body.user_id,
-        username: req.body.username,
-        action: req.body.action,
-        timestamp: req.body.timestamp,
-        metadata: {
-          email: req.body.email,
-          kyc_status: req.body.kyc_status,
-          country_code: req.body.country_code,
-          registration_date: req.body.registration_date
+      const toSafeUserId = (value) => {
+        const parsedValue = typeof value === 'number' ? value : Number(value)
+
+        if (!Number.isSafeInteger(parsedValue) || parsedValue <= 0) {
+          throw new IBankrollValidationError('userId must be a positive safe integer')
         }
+
+        return parsedValue
+      }
+
+      const { User: UserModel } = req.context.dbModels
+      const queryUserId = req.query.userId ?? req.query.user_id
+      const queryWhitelisted = req.query.whitelisted
+
+      const bodyUserId = req.body?.user_id
+      const bodyWhitelisted = req.body?.whitelisted
+
+      const requestedUserId = queryUserId ?? bodyUserId
+      const requestedWhitelisted = queryWhitelisted ?? bodyWhitelisted
+
+      const where = {}
+
+      if (requestedUserId !== undefined) {
+        where.id = toSafeUserId(requestedUserId)
+      }
+
+      if (requestedWhitelisted !== undefined) {
+        let parsedWhitelisted = requestedWhitelisted
+        if (typeof parsedWhitelisted === 'string') {
+          const normalized = parsedWhitelisted.toLowerCase()
+          if (normalized === 'true') {
+            parsedWhitelisted = true
+          } else if (normalized === 'false') {
+            parsedWhitelisted = false
+          } else {
+            throw new IBankrollValidationError('whitelisted must be true or false')
+          }
+        }
+
+        if (typeof parsedWhitelisted !== 'boolean') {
+          throw new IBankrollValidationError('whitelisted must be true or false')
+        }
+
+        where.whitelisted = parsedWhitelisted
+      }
+
+      const users = await UserModel.findAll({
+        where,
+        order: [['id', 'ASC']]
       })
 
+      if (where.id && users.length === 0) {
+        return sendResponse({ req, res, next }, {
+          result: { users: [] },
+          successful: false,
+          serviceErrors: [{ message: 'User not found' }]
+        })
+      }
+
+      const action = req.body?.action || 'update'
+      const timestamp = typeof req.body?.timestamp === 'number'
+        ? req.body.timestamp
+        : Math.floor(Date.now() / 1000)
+
+      const allowedKycStatuses = ['pending', 'verified', 'rejected', 'none']
+
+      for (const user of users) {
+        const userId = toSafeUserId(user.id)
+        const metadata = {}
+
+        if (user.email) {
+          metadata.email = user.email
+        }
+
+        if (user.countryCode) {
+          metadata.country_code = user.countryCode
+        }
+
+        const kycStatus = user.kycStatus || user.sumsubKycStatus?.basicKyc
+        if (typeof kycStatus === 'string' && allowedKycStatuses.includes(kycStatus)) {
+          metadata.kyc_status = kycStatus
+        }
+
+        if (user.createdAt) {
+          metadata.registration_date = Math.floor(new Date(user.createdAt).getTime() / 1000)
+        }
+
+        await publishUserWhitelist({
+          userId,
+          username: user.userName || user.email || `user_${user.id}`,
+          action,
+          whitelisted: typeof user.whitelisted === 'boolean' ? user.whitelisted : true,
+          timestamp,
+          metadata
+        })
+      }
+
+      const usersPayload = users.map(user => ({
+        id: user.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        emailVerified: user.emailVerified,
+        isWithdrawEnabled: user.isWithdrawEnabled,
+        whitelisted: typeof user.whitelisted === 'boolean' ? user.whitelisted : true
+      }))
+
       sendResponse({ req, res, next }, {
-        result,
+        result: {
+          users: usersPayload,
+          publishedCount: usersPayload.length
+        },
         successful: true,
         serviceErrors: []
       })

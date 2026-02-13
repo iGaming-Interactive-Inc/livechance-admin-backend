@@ -4,6 +4,7 @@ import express from 'express'
 import IBankrollController from '../../../controllers/iBankroll.controller'
 import contextMiddleware from '../../../middlewares/context.middleware'
 import basicAuthMiddleware from '../../../middlewares/basicAuth.middleware'
+import authenticationMiddleWare from '../../../middlewares/authentication.middleware'
 import responseValidationMiddleware from '../../../middlewares/responseValidation.middleware'
 
 const iBankrollRoutes = express.Router()
@@ -59,7 +60,7 @@ iBankrollRoutes
   .route('/whitelist-user')
   .post(
     contextMiddleware(),
-    basicAuthMiddleware(),
+    authenticationMiddleWare,
     IBankrollController.publishUserWhitelist,
     responseValidationMiddleware()
   )

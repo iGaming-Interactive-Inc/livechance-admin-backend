@@ -5,59 +5,30 @@
   "description": "Schema for iBankroll user whitelist messages published to Kafka",
   "type": "object",
   "required": [
+    "type",
     "user_id",
-    "username",
-    "timestamp",
-    "action"
+    "status",
+    "timestamp"
   ],
   "properties": {
-    "user_id": {
-      "type": "integer",
-      "description": "Internal user ID",
-      "minimum": 1
-    },
-    "username": {
+    "type": {
       "type": "string",
-      "description": "User's username",
-      "minLength": 1,
-      "maxLength": 255
+      "description": "Message type",
+      "const": "whitelist-user"
+    },
+    "user_id": {
+      "type": "string",
+      "description": "User identifier"
+    },
+    "status": {
+      "type": "string",
+      "description": "Whitelist status",
+      "enum": ["listed", "unlisted"]
     },
     "timestamp": {
       "type": "integer",
       "description": "Unix timestamp in seconds (not milliseconds)",
       "minimum": 0
-    },
-    "action": {
-      "type": "string",
-      "description": "Whitelist action",
-      "enum": ["add", "remove", "update"]
-    },
-    "email": {
-      "type": "string",
-      "description": "User's email address",
-      "format": "email",
-      "maxLength": 255
-    },
-    "kyc_status": {
-      "type": "string",
-      "description": "KYC verification status",
-      "enum": ["pending", "verified", "rejected", "none"]
-    },
-    "country_code": {
-      "type": "string",
-      "description": "Country code (ISO 3166-1 alpha-2)",
-      "pattern": "^[A-Z]{2}$",
-      "examples": ["US", "GB", "DE"]
-    },
-    "registration_date": {
-      "type": "integer",
-      "description": "User registration timestamp in seconds",
-      "minimum": 0
-    },
-    "metadata": {
-      "type": "object",
-      "description": "Additional user metadata",
-      "additionalProperties": true
     }
   },
   "additionalProperties": false
