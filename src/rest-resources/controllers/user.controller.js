@@ -18,6 +18,7 @@ import SendCustomEmailService from '../../services/users/sendMail.service'
 import GetUserMailService from '../../services/users/getUserMail.service'
 import GetAllUserBonusService from '../../services/users/getUsersAllBonus.service'
 import ChangeWithdrawStatusService from '../../services/users/updateWithdrawEnable.service'
+import UpdateUserWhitelistService from '../../services/users/updateUserWhitelist.service'
 import CreateUserAnnouncementService from '../../services/users/createUserAnnouncement.service'
 import GetUserAnnouncementService from '../../services/users/getUserAnnouncement.service'
 import GetUserWalletSourcesService from '../../services/users/getUserWalletSources.service'
@@ -302,6 +303,24 @@ export default class UserController {
   static async changeUserWithdrawStatus (req, res, next) {
     try {
       const { result, successful, errors } = await ChangeWithdrawStatusService.execute(req.body, req.context)
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+   * Controller method to update user whitelist status
+   *
+   * @static
+   * @param {object} req - object contains all the request params sent from the client
+   * @param {object} res - object contains all the response params sent to the client
+   * @param {function} next - function to execute next middleware
+   * @memberof UserController
+   */
+  static async changeUserWhitelistStatus (req, res, next) {
+    try {
+      const { result, successful, errors } = await UpdateUserWhitelistService.execute(req.body, req.context)
       sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
     } catch (error) {
       next(error)

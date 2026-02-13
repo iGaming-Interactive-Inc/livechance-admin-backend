@@ -48,7 +48,9 @@ const getUserListSchema = {
               createdAt: { $ref: '/user.json#/properties/createdAt' },
               // lastLogin: { $ref: '/user.json#/properties/lastLogin' },
               active: { $ref: '/user.json#/properties/active' },
-              twoFactorEnabled: { $ref: '/user.json#/properties/twoFactorEnabled' }
+              twoFactorEnabled: { $ref: '/user.json#/properties/twoFactorEnabled' },
+              whitelisted: { type: 'boolean' },
+              isWithdrawEnabled: { type: 'boolean' }
             }
           }
         }
@@ -187,6 +189,26 @@ const putChangeUserStatus = {
   }
 }
 
+const putChangeUserWhitelist = {
+  bodySchema: {
+    type: 'object',
+    properties: {
+      whitelisted: { type: 'boolean' },
+      userId: { type: 'string' }
+    },
+    required: ['userId', 'whitelisted']
+  },
+  responseSchema: {
+    default: {
+      type: 'object',
+      properties: {
+        whitelisted: { type: 'boolean' },
+        message: { type: 'string' }
+      }
+    }
+  }
+}
+
 usersRoutes
   .route('/list')
   .get(
@@ -244,6 +266,17 @@ usersRoutes
     checkPermission,
     UserController.changeUserStatus,
     responseValidationMiddleware(putChangeUserStatus)
+  )
+
+usersRoutes
+  .route('/update-whitelist')
+  .put(
+    contextMiddleware(true),
+    requestValidationMiddleware(putChangeUserWhitelist),
+    authenticationMiddleWare,
+    checkPermission,
+    UserController.changeUserWhitelistStatus,
+    responseValidationMiddleware(putChangeUserWhitelist)
   )
 
 usersRoutes

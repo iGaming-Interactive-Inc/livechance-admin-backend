@@ -24,6 +24,8 @@ export const PERMISSION_TYPE = {
     'users/update': 'PlayerManagement',
     'users/details': 'PlayerManagement',
     'users/update-status': 'PlayerManagement',
+    'users/update-whitelist': 'PlayerManagement',
+    'users/update-withdraw-block': 'PlayerManagement',
     'users/create': 'PlayerManagement',
     'users/login-log': 'PlayerManagement',
     'users/online-users': 'PlayerManagement',
