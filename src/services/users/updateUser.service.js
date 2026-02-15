@@ -44,6 +44,9 @@ const schema = {
     },
     country: {
       type: ['string', 'number']
+    },
+    sumsubKycStatus: {
+      type: ['object', 'null']
     }
   }
 }
@@ -65,14 +68,19 @@ export default class UpdateUserService extends ServiceBase {
     this.args.email = this.args?.email?.toLowerCase?.()
     const country = this.args?.country
     const emailVerified = this.args?.emailVerified
+    const sumsubKycStatus = this.args?.sumsubKycStatus
     if (this.args.password) {
       this.args.encryptedPassword = await bcrypt.hash(
         this.args.password,
         config.get('bcrypt.hashing_rounds')
       )
     }
+    const updateFields = { emailVerified, country }
+    if (sumsubKycStatus !== undefined) {
+      updateFields.sumsubKycStatus = sumsubKycStatus
+    }
     const user = await UserModel.update(
-      { emailVerified, country }, // Spread existing args and include toggled emailVerified
+      updateFields,
       {
         where: { id: this.args.id },
         individualHooks: true,
