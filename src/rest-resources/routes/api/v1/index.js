@@ -35,6 +35,7 @@ import moderationRoutes from './moderation.routes'
 import tequityOriginalsAdminRoutes from './tequityOriginalsAdmin.routes'
 import iBankrollRoutes from './iBankroll.routes'
 import rgsRoutes from './rgs.routes'
+import breezePayoutRoutes from './breezePayout.routes'
 
 const v1Router = express.Router()
 
@@ -74,4 +75,5 @@ v1Router.use('/moderation', moderationRoutes)
 v1Router.use('/tequity-originals', tequityOriginalsAdminRoutes)
 v1Router.use('/ibankroll', iBankrollRoutes)
 v1Router.use('/rgs', rgsRoutes)
+v1Router.use('/breeze-payouts', breezePayoutRoutes)
 export default v1Router

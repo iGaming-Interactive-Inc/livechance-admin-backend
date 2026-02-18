@@ -55,6 +55,13 @@ const config = convict({
     env: 'GAME_ENGINE_URL'
   },
 
+  internal_service_key: {
+    doc: 'Shared key for internal service-to-service auth',
+    format: String,
+    default: '',
+    env: 'INTERNAL_SERVICE_KEY'
+  },
+
   env: {
     doc: 'The application environment.',
     format: ['production', 'development', 'staging', 'test'],

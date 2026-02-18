@@ -23,11 +23,9 @@ export default class isServerUp extends ServiceBase {
         return this.addError('NotFoundError', 'System settings not found.')
       }
 
-      // Check if the website is shut down
-      if (systemSettingsValues.isShutdown) {
-        return { isServerUp: false }
-      } else {
-        return { isServerUp: true }
+      return {
+        isServerUp: !systemSettingsValues.isShutdown,
+        payoutReleaseMethod: systemSettingsValues.payoutReleaseMethod || 'MANUAL'
       }
     } catch (error) {
       // Log and handle unexpected errors

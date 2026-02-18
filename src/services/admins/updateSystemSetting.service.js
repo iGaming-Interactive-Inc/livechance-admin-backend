@@ -5,9 +5,10 @@ const schema = {
   type: 'object',
   properties: {
     isShutdown: { type: 'boolean' },
-    reason: { type: 'string' }
+    reason: { type: 'string' },
+    payoutReleaseMethod: { type: 'string', enum: ['MANUAL', 'AUTOMATIC'] }
   },
-  required: ['isShutdown', 'reason']
+  required: []
 }
 
 const constraints = ajv.compile(schema)
@@ -22,7 +23,7 @@ export default class UpdateSystemSettingService extends ServiceBase {
       dbModels: { SystemSettings: SystemSettingsModel },
       sequelizeTransaction
     } = this.context
-    const { isShutdown, reason } = this.args
+    const { isShutdown, reason, payoutReleaseMethod } = this.args
     try {
       // Check if system settings already exist
       const systemSettings = await SystemSettingsModel.findOne({
@@ -32,16 +33,26 @@ export default class UpdateSystemSettingService extends ServiceBase {
         return this.addError('NotFoundError', 'System settings not found')
       }
 
+      const updates = {}
+
       // isShutDown toggle
-      if (systemSettings.isShutdown !== isShutdown) {
-        await systemSettings.update(
-          { isShutdown, reason },
-          { transaction: sequelizeTransaction }
-        )
+      if (isShutdown !== undefined && systemSettings.isShutdown !== isShutdown) {
+        updates.isShutdown = isShutdown
+        if (reason !== undefined) updates.reason = reason
+      }
+
+      // Payout release method toggle
+      if (payoutReleaseMethod !== undefined && systemSettings.payoutReleaseMethod !== payoutReleaseMethod) {
+        updates.payoutReleaseMethod = payoutReleaseMethod
+      }
+
+      if (Object.keys(updates).length > 0) {
+        await systemSettings.update(updates, { transaction: sequelizeTransaction })
       }
 
       return {
-        message: 'System settings updated successfully'
+        message: 'System settings updated successfully',
+        payoutReleaseMethod: systemSettings.payoutReleaseMethod
       }
     } catch (err) {
       return this.addError('InvalidTokenError', 'Invalid or expired token')
