@@ -94,7 +94,7 @@ export const publishCasinoBet = async ({
       }
     }
 
-    console.log('Built casino bet message:', JSON.stringify(casinoBetMessage, null, 2))
+    console.log('✌️Built casino bet message:', JSON.stringify(casinoBetMessage, null, 2))
 
     // Publish to correct topic
     const result = await kafkaProducer.publish('client-livechance-bets', 'casino', casinoBetMessage)
@@ -145,9 +145,12 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
     const [user, currency, game] = await Promise.all([
       userId ? db.User.findByPk(userId, { attributes: ['id', 'userName', 'email'] }) : null,
       currencyId ? db.Currency.findByPk(currencyId, { attributes: ['id', 'code'] }) : null,
-      gameId ? db.CasinoGame.findByPk(gameId, { attributes: ['id', 'gameName', 'title'] }) : null
+      gameId
+      ? options.game_type === 'atomic_roulette'
+      ? db.Game.findByPk(gameId, { attributes: ['id', 'name'] })
+      : db.CasinoGame.findByPk(gameId, { attributes: ['id', 'gameName', 'title'] })
+      : null
     ])
-
     if (!user || !currency) {
       throw new IBankrollPublishError('Missing required transaction data: user or currency')
     }
@@ -168,17 +171,7 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
           : 0;
 
 
-    // Robust provider extraction
-    let providerRaw = null
-    if (casinoTransaction.providerExtraData && typeof casinoTransaction.providerExtraData.provider === 'string') {
-      providerRaw = casinoTransaction.providerExtraData.provider
-    } else if (casinoTransaction.extraData && typeof casinoTransaction.extraData.provider === 'string') {
-      providerRaw = casinoTransaction.extraData.provider
-    } else if (game && game.provider) {
-      providerRaw = game.provider
-    } else {
-      providerRaw = 'TequityGames'
-    }
+  
 
     // Map provider names to standardized enum values
     const providerMap = {
@@ -189,7 +182,8 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
       atomic: 'AtomicRoulette',
       atomic_roulette: 'AtomicRoulette'
     }
-    const provider = providerRaw && providerMap[providerRaw.toLowerCase()] ? providerMap[providerRaw.toLowerCase()] : providerRaw
+    const provider = options.game_type && providerMap[options.game_type.toLowerCase()] ? providerMap[options.game_type.toLowerCase()] : options.game_type
+
 
     // Robust gameName extraction
     let gameName = 'Unknown'
@@ -200,7 +194,6 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
     } else if (casinoTransaction.providerExtraData && casinoTransaction.providerExtraData.gameName) {
       gameName = casinoTransaction.providerExtraData.gameName
     }
-
     // Robust gameType extraction
     let gameType = 'casino'
     if (casinoTransaction.extraData && casinoTransaction.extraData.gameType) {
@@ -235,7 +228,6 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
 
     // Extra debug logging
     Logger.info('publishCasinoBetFromTransaction built fields', {
-      providerRaw,
       provider,
       gameName,
       gameType,

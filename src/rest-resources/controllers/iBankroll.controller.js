@@ -24,7 +24,7 @@ export default class IBankrollController {
    * @param {object} res - Response object
    * @param {function} next - Next middleware
    */
-  static async publishCasinoBet (req, res, next) {
+  static async publishCasinoBet(req, res, next) {
     try {
       Logger.info('Received casino bet publish request:', req.body)
 
@@ -62,7 +62,7 @@ export default class IBankrollController {
    * @param {object} res - Response object
    * @param {function} next - Next middleware
    */
-  static async publishCasinoBetFromTransaction (req, res, next) {
+  static async publishCasinoBetFromTransaction(req, res, next) {
     console.log('publishCasinoBetFromTransaction called with params:', req.payload, req.params, req.body)
     try {
       const { transactionId } = req.params
@@ -114,7 +114,7 @@ export default class IBankrollController {
    * @param {object} res - Response object
    * @param {function} next - Next middleware
    */
-  static async aggregateCasinoBets (req, res, next) {
+  static async aggregateCasinoBets(req, res, next) {
     try {
       const { roundId } = req.params
       Logger.info(`Aggregating casino bets for roundId: ${roundId}`)
@@ -140,7 +140,7 @@ export default class IBankrollController {
    * @param {object} res - Response object
    * @param {function} next - Next middleware
    */
-  static async publishUserWhitelist (req, res, next) {
+  static async publishUserWhitelist(req, res, next) {
     try {
       Logger.info('Received user whitelist publish request:', req.body)
 
@@ -273,7 +273,7 @@ export default class IBankrollController {
    * @param {object} res - Response object
    * @param {function} next - Next middleware
    */
-  static async health (req, res, next) {
+  static async health(req, res, next) {
     try {
       const isConnected = kafkaProducer.isConnected()
 
@@ -301,7 +301,7 @@ export default class IBankrollController {
    * @param {object} res - Response object
    * @param {function} next - Next middleware
    */
-  static async test (req, res, next) {
+  static async test(req, res, next) {
     try {
       Logger.info('Testing iBankroll Kafka connection')
 
@@ -364,7 +364,7 @@ export default class IBankrollController {
    * @param {object} res
    * @param {function} next
    */
-  static async publishTransaction (req, res, next) {
+  static async publishTransaction(req, res, next) {
     try {
       Logger.info('Received transaction publish request:', req.body)
       const defaultClientName = config.get('iBankroll.clientName')
