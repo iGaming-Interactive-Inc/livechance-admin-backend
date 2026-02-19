@@ -146,10 +146,10 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
       userId ? db.User.findByPk(userId, { attributes: ['id', 'userName', 'email'] }) : null,
       currencyId ? db.Currency.findByPk(currencyId, { attributes: ['id', 'code'] }) : null,
       gameId
-      ? options.game_type === 'atomic_roulette'
-      ? db.Game.findByPk(gameId, { attributes: ['id', 'name'] })
-      : db.CasinoGame.findByPk(gameId, { attributes: ['id', 'gameName', 'title'] })
-      : null
+        ? options.game_type === 'atomic_roulette'
+          ? db.Game.findByPk(gameId, { attributes: ['id', 'name'] })
+          : db.CasinoGame.findByPk(gameId, { attributes: ['id', 'gameName', 'title'] })
+        : null
     ])
     if (!user || !currency) {
       throw new IBankrollPublishError('Missing required transaction data: user or currency')
@@ -171,7 +171,7 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
           : 0;
 
 
-  
+
 
     // Map provider names to standardized enum values
     const providerMap = {
@@ -187,13 +187,14 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
 
     // Robust gameName extraction
     let gameName = 'Unknown'
-    if (game && (game.gameName || game.title)) {
-      gameName = game.gameName || game.title
+    if (game && (game.gameName || game.title || game.name)) {
+      gameName = game.gameName || game.title || game.name
     } else if (casinoTransaction.extraData && casinoTransaction.extraData.gameName) {
       gameName = casinoTransaction.extraData.gameName
     } else if (casinoTransaction.providerExtraData && casinoTransaction.providerExtraData.gameName) {
       gameName = casinoTransaction.providerExtraData.gameName
     }
+
     // Robust gameType extraction
     let gameType = 'casino'
     if (casinoTransaction.extraData && casinoTransaction.extraData.gameType) {
@@ -248,7 +249,7 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
       ? uuidv5(`${provider}|${casinoTransaction.roundId || ''}|${baseId}`, uuidv5.DNS)
       : baseId
 
-    return await publishCasinoBet({
+    const publishingCasinoBet = {
       roundId: casinoTransaction.roundId || casinoTransaction.transactionId,
       transactionId: resolvedTransactionId,
       userId: parseInt(user.id, 10),
@@ -274,7 +275,9 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
         typeof options.balance_after === 'number' && !isNaN(options.balance_after)
           ? options.balance_after
           : 0
-    })
+    }
+    console.log('✌️publishingCasinoBet --->', publishingCasinoBet);
+    return await publishCasinoBet(publishingCasinoBet)
   } catch (error) {
     console.log('error in publishCasinoBetFromTransaction:', error)
     Logger.error('Failed to publish casino bet from transaction:', {
