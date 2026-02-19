@@ -182,7 +182,7 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
       atomic: 'AtomicRoulette',
       atomic_roulette: 'AtomicRoulette'
     }
-    const provider = options.game_type && providerMap[options.game_type.toLowerCase()] ? providerMap[options.game_type.toLowerCase()] : options.game_type
+    const provider = options.provider || (options.game_type && providerMap[options.game_type.toLowerCase()] ? providerMap[options.game_type.toLowerCase()] : options.game_type)
 
 
     // Robust gameName extraction
