@@ -41,7 +41,9 @@ export const TRANSACTION_TYPES = {
   CREDIT_USER_BET_ON_HOST_BOARD: 'credit_user_bet_on_host_board',
   DEPOSIT_MONEY_TO_WALLET: 'deposit_money_to_wallet',
   SETTLE_TIP_MONEY: 'tip_settlement',
-  ENTRY_FEE: 'entry_fee'
+  ENTRY_FEE: 'entry_fee',
+  HOST_COMPENSATION: 'host_compensation',
+  STREAMER_REFERRAL_COMMISSION: 'streamer_referral_commission'
 }
 
 export const BONUS_STATUS = {
@@ -109,7 +111,8 @@ export const PAYMENT_METHODS = {
   GAME: 'game',
   COIN_PAYMENT: 'coinPayment',
   BONUS: 'bonus',
-  BALANCE_ADJUSTMENT: 'balanceAdjustment'
+  BALANCE_ADJUSTMENT: 'balanceAdjustment',
+  SYSTEM: 'system'
 }
 
 export const AUTO_RATE = 1.01
@@ -199,7 +202,30 @@ export const SOURCE_TYPES = {
   WELCOME: 'welcome',
   CASHBACK: 'cashback',
   FESTIVE: 'festive',
-  REFERRAL: 'referral'
+  REFERRAL: 'referral',
+  HOST_COMPENSATION: 'host_compensation'
+}
+
+export const STREAM_COMMISSIONS = {
+  TOTAL_PLAY: 0.015,
+  TIP_COMMISSION: 0.20
+}
+
+export const STREAMER_REFERRAL_COMMISSIONS = {
+  LEVEL_1: 5,
+  LEVEL_2: 3,
+  LEVEL_3: 1
+}
+
+export const REFERRAL_COMMISSION_STATUS = {
+  PENDING: 'pending',
+  CREDITED: 'credited',
+  REVOKED: 'revoked'
+}
+
+export const REFERRAL_COMMISSION_TYPE = {
+  DEPOSIT: 'deposit',
+  STREAMER_DEPOSIT: 'streamer_deposit'
 }
 
 // Turnaround multipliers for different source types

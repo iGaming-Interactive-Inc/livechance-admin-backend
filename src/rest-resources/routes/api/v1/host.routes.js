@@ -9,6 +9,46 @@ import multer from 'multer'
 const hostRoutes = express.Router()
 const upload = multer()
 
+const endLiveStreamSchema = {
+  bodySchema: {
+    type: 'object',
+    properties: {
+      userId: { type: ['number', 'string'] },
+      meetingId: { type: 'string' }
+    },
+    required: ['userId', 'meetingId']
+  },
+  responseSchema: {
+    default: {
+      type: 'object',
+      properties: {
+        message: { type: 'string' }
+      },
+      required: ['message']
+    }
+  }
+}
+
+const getActiveLiveStreamsSchema = {
+  querySchema: {
+    type: 'object',
+    properties: {
+      limit: { type: ['number', 'string'] },
+      offset: { type: ['number', 'string'] },
+      status: { type: 'string' }
+    }
+  },
+  responseSchema: {
+    default: {
+      type: 'object',
+      properties: {
+        count: { type: 'number' },
+        rows: { type: 'array' }
+      }
+    }
+  }
+}
+
 // const postHostSchemas = {
 //   bodySchema: {
 //     type: 'object',
@@ -342,6 +382,26 @@ hostRoutes
     requestValidationMiddleware(),
     HostController.listVideo,
     responseValidationMiddleware()
+  )
+
+hostRoutes
+  .route('/active-live-streams')
+  .get(
+    contextMiddleware(true),
+    authenticationMiddleWare,
+    requestValidationMiddleware(getActiveLiveStreamsSchema),
+    HostController.getActiveLiveStreams,
+    responseValidationMiddleware(getActiveLiveStreamsSchema)
+  )
+
+hostRoutes
+  .route('/end-live-stream')
+  .post(
+    contextMiddleware(true),
+    authenticationMiddleWare,
+    requestValidationMiddleware(endLiveStreamSchema),
+    HostController.endLiveStream,
+    responseValidationMiddleware(endLiveStreamSchema)
   )
 // This will be responsible to add video to Live Streaming directory
 hostRoutes

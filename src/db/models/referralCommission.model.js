@@ -24,20 +24,40 @@ export default (sequelize, DataTypes) => {
         key: 'id'
       }
     },
-    totalDeposits: {
+    walletSourceId: {
+      type: DataTypes.BIGINT,
+      allowNull: true,
+      references: {
+        model: 'wallet_sources',
+        key: 'id'
+      }
+    },
+    commissionType: {
+      type: DataTypes.STRING,
+      allowNull: false
+    },
+    commissionPercentage: {
       type: DataTypes.DOUBLE,
       allowNull: false,
       defaultValue: 0.0
     },
-    totalCommissionGiven: {
+    commissionAmount: {
       type: DataTypes.DOUBLE,
       allowNull: false,
       defaultValue: 0.0
+    },
+    transactionId: {
+      type: DataTypes.UUID,
+      allowNull: true
     },
     status: {
       type: DataTypes.STRING,
       allowNull: false,
-      defaultValue: 'active' // active, completed
+      defaultValue: 'pending'
+    },
+    creditedAt: {
+      type: DataTypes.DATE,
+      allowNull: true
     }
   }, {
     sequelize,

@@ -35,7 +35,6 @@ export default class GetAllPaymentTransactionService extends ServiceBase {
     const {
       dbModels: {
         PaymentTransaction: PaymentTransactionModel,
-        Wallet: WalletModel,
         Currency: CurrencyModel,
         User: UserModel
       }
@@ -45,11 +44,13 @@ export default class GetAllPaymentTransactionService extends ServiceBase {
 
     const whereCondition1 = {
       ...(
-        status && status.toLowerCase() === 'success' ? {
-          status: {
-            [Op.in]: [TRANSACTION_STATUS.COMPLETED, TRANSACTION_STATUS.SUCCESS, TRANSACTION_STATUS.PAID]
-          }
-         } : { status }
+        status && status.toLowerCase() === 'success'
+          ? {
+              status: {
+                [Op.in]: [TRANSACTION_STATUS.COMPLETED, TRANSACTION_STATUS.SUCCESS, TRANSACTION_STATUS.PAID]
+              }
+            }
+          : { status }
       ),
       // actioneeType: USER_TYPES.USER,
       paymentMethod,
@@ -85,7 +86,7 @@ export default class GetAllPaymentTransactionService extends ServiceBase {
           model: CurrencyModel,
           as: 'currency',
           attributes: ['name', 'code'],
-          where: filterCurrency,
+          where: filterCurrency
         },
         // {
         //   model: WalletModel,

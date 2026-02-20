@@ -19,6 +19,8 @@ import GetOnlineHostService from '../../services/host/getOnlineHost.service'
 import AddVideoToDirectoryService from '../../services/host/addVideoToDirectory.service'
 import ListVideoFromDirectoryService from '../../services/host/listVideoFromDirectory.service'
 import DeleteVideoFromDirectoryService from '../../services/host/deleteVideoFromDirectory.service'
+import EndLiveStreamService from '../../services/host/endLiveStream.service'
+import GetActiveLiveStreamsService from '../../services/host/getActiveLiveStreams.service'
 export default class HostController {
   static async createHost (req, res, next) {
     try {
@@ -194,6 +196,24 @@ export default class HostController {
   static async deleteVideoFromDirectory (req, res, next) {
     try {
       const { result, successful, errors } = await DeleteVideoFromDirectoryService.execute(req.body, req.context)
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  static async endLiveStream (req, res, next) {
+    try {
+      const { result, successful, errors } = await EndLiveStreamService.execute(req.body, req.context)
+      sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  static async getActiveLiveStreams (req, res, next) {
+    try {
+      const { result, successful, errors } = await GetActiveLiveStreamsService.execute(req.query, req.context)
       sendResponse({ req, res, next }, { result, successful, serviceErrors: errors })
     } catch (error) {
       next(error)
