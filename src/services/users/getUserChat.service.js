@@ -5,22 +5,22 @@ export default class GetUserChatService extends ServiceBase {
     const {
       dbModels: {
         Chat: ChatModel,
-        Host: HostModel
+        User: UserModel
       },
       sequelizeTransaction
     } = this.context
 
-    const { hostId, limit, offset } = this.args
+    const { hostId: userId, limit, offset } = this.args
 
-    const hostExist = await HostModel.count({
-      where: { id: hostId }
+    const userExists = await UserModel.count({
+      where: { id: userId }
     })
-    if (hostExist === 0) {
+    if (userExists === 0) {
       return this.addError('InvalidHostErrorType')
     }
 
     const chatDetails = await ChatModel.findAndCountAll({
-      where: { hostId },
+      where: { userId },
       limit: limit || 10,
       offset: offset || 0,
       order: [['createdAt', 'DESC']],

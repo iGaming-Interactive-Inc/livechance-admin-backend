@@ -23,7 +23,7 @@ import wonderGirlsRoutes from './wonderGirls.routes'
 import partnerRoutes from './partner.routes'
 import cryptoPayWithdrawRequestRoutes from './cryptopayWithdrawRequest.routes'
 import feedbackRoutes from './feedback.routes'
-import hostRoutes from './host.routes'
+import streamingRoutes from './streaming.routes'
 import casinoRoutes from './casino.routes'
 import announcementRoutes from './announcement.routes'
 import balanceAdjustmentRoutes from './balanceAdjustment.routes'
@@ -42,7 +42,7 @@ const v1Router = express.Router()
 v1Router.use('/demo', demoRoutes)
 v1Router.use('/auth', authRoutes)
 v1Router.use('/admins', adminRoutes)
-v1Router.use('/host', hostRoutes)
+v1Router.use('/host', streamingRoutes)
 v1Router.use('/users', usersRoutes)
 v1Router.use('/ad-sponsors', adSponsorRoutes)
 v1Router.use('/report', reportsRoutes)
