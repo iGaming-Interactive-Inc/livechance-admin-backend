@@ -6,9 +6,14 @@ import { aggregateCasinoBets } from '../../services/iBankroll/aggregateCasinoBet
 import { publishUserWhitelist } from '../../services/iBankroll/publishUserWhitelist.service.js'
 import { IBankrollValidationError } from '../../errors/iBankroll.error.js'
 import { publishTransaction } from '../../services/iBankroll/publishTransaction.service.js'
+import GetIBankrollKafkaLogsService from '../../services/iBankroll/getIBankrollKafkaLogs.service.js'
+import DownloadIBankrollKafkaLogsService from '../../services/iBankroll/downloadIBankrollKafkaLogs.service.js'
+import GetIBankrollTransactionLogsService from '../../services/iBankroll/getIBankrollTransactionLogs.service.js'
+import DownloadIBankrollTransactionLogsService from '../../services/iBankroll/downloadIBankrollTransactionLogs.service.js'
 import kafkaProducer from '../../libs/kafkaProducer.js'
 import config from '../../configs/app.config.js'
 import Logger from '../../libs/logger.js'
+import { convertToCsv } from '../../helpers/csv.helpers.js'
 
 /**
  * iBankroll Controller for handling Kafka integration requests
@@ -266,6 +271,109 @@ export default class IBankrollController {
   }
 
   /**
+   * GET /api/v1/ibankroll/kafka-logs
+   * List logged iBankroll Kafka payloads
+   * @static
+   */
+  static async getKafkaLogs (req, res, next) {
+    try {
+      const { result, successful, errors } = await GetIBankrollKafkaLogsService.execute(req.query, req.context)
+
+      sendResponse({ req, res, next }, {
+        result,
+        successful,
+        serviceErrors: errors
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+   * GET /api/v1/ibankroll/kafka-logs/download
+   * Download CSV for logged iBankroll Kafka payloads
+   * @static
+   */
+  static async downloadKafkaLogs (req, res, next) {
+    try {
+      const { startDate, endDate, confirmFullDownload } = req.query
+      const allowFullDownload = confirmFullDownload === 'true' || confirmFullDownload === true
+
+      if ((!startDate || !endDate) && !allowFullDownload) {
+        throw new IBankrollValidationError('startDate and endDate are required for CSV download unless confirmFullDownload=true')
+      }
+
+      const { result } = await DownloadIBankrollKafkaLogsService.execute(req.query, req.context)
+
+      const rows = result.logs.map(log => ({
+        createdAt: log.createdAt,
+        kafkaTopic: log.kafkaTopic,
+        kafkaKey: log.kafkaKey,
+        userId: log.userId,
+        username: log.username,
+        whitelisted: log.whitelisted,
+        betId: log.betId,
+        ibankrollId: log.ibankrollId,
+        amount: log.amount,
+        payout: log.payout,
+        currency: log.currency,
+        type: log.type,
+        status: log.status,
+        provider: log.provider,
+        gameName: log.gameName,
+        betPlacedUnixTimestamp: log.betPlacedUnixTimestamp,
+        balanceBefore: log.balanceBefore,
+        balanceAfter: log.balanceAfter,
+        edge: log.edge,
+        providerType: log.providerType,
+        active: log.active,
+        payload: log.payload ? JSON.stringify(log.payload) : null,
+        metadata: log.metadata ? JSON.stringify(log.metadata) : null
+      }))
+
+      const headers = [
+        { key: 'createdAt', label: 'Created At' },
+        { key: 'kafkaTopic', label: 'Kafka Topic' },
+        { key: 'kafkaKey', label: 'Kafka Key' },
+        { key: 'userId', label: 'User ID' },
+        { key: 'username', label: 'Username' },
+        { key: 'whitelisted', label: 'Whitelisted' },
+        { key: 'betId', label: 'Bet ID' },
+        { key: 'ibankrollId', label: 'Transaction ID' },
+        { key: 'amount', label: 'Amount' },
+        { key: 'payout', label: 'Payout' },
+        { key: 'currency', label: 'Currency' },
+        { key: 'type', label: 'Type' },
+        { key: 'status', label: 'Status' },
+        { key: 'provider', label: 'Provider' },
+        { key: 'gameName', label: 'Game Name' },
+        { key: 'betPlacedUnixTimestamp', label: 'Bet Placed Timestamp' },
+        { key: 'balanceBefore', label: 'Balance Before' },
+        { key: 'balanceAfter', label: 'Balance After' },
+        { key: 'edge', label: 'Edge' },
+        { key: 'providerType', label: 'Provider Type' },
+        { key: 'active', label: 'Active' },
+        { key: 'payload', label: 'Payload' },
+        { key: 'metadata', label: 'Metadata' }
+      ]
+
+      const csv = convertToCsv(rows, headers)
+
+      Logger.info('iBankroll Kafka logs CSV downloaded', {
+        adminId: req.context?.auth?.adminId,
+        total: rows.length,
+        filters: req.query
+      })
+
+      res.setHeader('Content-Type', 'text/csv')
+      res.setHeader('Content-Disposition', 'attachment; filename="ibankroll_casino_logs.csv"')
+      res.status(200).send(csv)
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
    * GET /api/v1/ibankroll/health
    * Check iBankroll Kafka connection health
    * @static
@@ -353,6 +461,99 @@ export default class IBankrollController {
         successful: false,
         serviceErrors: [{ message: error.message }]
       })
+    }
+  }
+
+  /**
+   * GET /api/v1/ibankroll/transaction-logs
+   * List logged iBankroll transaction payloads
+   * @static
+   */
+  static async getTransactionLogs (req, res, next) {
+    try {
+      const { result, successful, errors } = await GetIBankrollTransactionLogsService.execute(req.query, req.context)
+
+      sendResponse({ req, res, next }, {
+        result,
+        successful,
+        serviceErrors: errors
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+   * GET /api/v1/ibankroll/transaction-logs/download
+   * Download CSV for logged iBankroll transaction payloads
+   * @static
+   */
+  static async downloadTransactionLogs (req, res, next) {
+    try {
+      const { startDate, endDate, confirmFullDownload } = req.query
+      const allowFullDownload = confirmFullDownload === 'true' || confirmFullDownload === true
+
+      if ((!startDate || !endDate) && !allowFullDownload) {
+        throw new IBankrollValidationError('startDate and endDate are required for CSV download unless confirmFullDownload=true')
+      }
+
+      const { result } = await DownloadIBankrollTransactionLogsService.execute(req.query, req.context)
+
+      const rows = result.logs.map(log => ({
+        createdAt: log.createdAt,
+        kafkaTopic: log.kafkaTopic,
+        kafkaKey: log.kafkaKey,
+        userId: log.userId,
+        whitelisted: log.whitelisted,
+        transactionId: log.transactionId,
+        messageId: log.messageId,
+        amount: log.amount,
+        currency: log.currency,
+        type: log.type,
+        status: log.status,
+        transactionUnixTimestamp: log.transactionUnixTimestamp,
+        processedAmount: log.processedAmount,
+        processedCurrency: log.processedCurrency,
+        paymentMethod: log.paymentMethod,
+        paymentProvider: log.paymentProvider,
+        payload: log.payload ? JSON.stringify(log.payload) : null,
+        metadata: log.metadata ? JSON.stringify(log.metadata) : null
+      }))
+
+      const headers = [
+        { key: 'createdAt', label: 'Created At' },
+        { key: 'kafkaTopic', label: 'Kafka Topic' },
+        { key: 'kafkaKey', label: 'Kafka Key' },
+        { key: 'userId', label: 'User ID' },
+        { key: 'whitelisted', label: 'Whitelisted' },
+        { key: 'transactionId', label: 'Transaction ID' },
+        { key: 'messageId', label: 'Message ID' },
+        { key: 'amount', label: 'Amount' },
+        { key: 'currency', label: 'Currency' },
+        { key: 'type', label: 'Type' },
+        { key: 'status', label: 'Status' },
+        { key: 'transactionUnixTimestamp', label: 'Transaction Timestamp' },
+        { key: 'processedAmount', label: 'Processed Amount' },
+        { key: 'processedCurrency', label: 'Processed Currency' },
+        { key: 'paymentMethod', label: 'Payment Method' },
+        { key: 'paymentProvider', label: 'Payment Provider' },
+        { key: 'payload', label: 'Payload' },
+        { key: 'metadata', label: 'Metadata' }
+      ]
+
+      const csv = convertToCsv(rows, headers)
+
+      Logger.info('iBankroll transaction logs CSV downloaded', {
+        adminId: req.context?.auth?.adminId,
+        total: rows.length,
+        filters: req.query
+      })
+
+      res.setHeader('Content-Type', 'text/csv')
+      res.setHeader('Content-Disposition', 'attachment; filename="ibankroll_transaction_logs.csv"')
+      res.status(200).send(csv)
+    } catch (error) {
+      next(error)
     }
   }
 

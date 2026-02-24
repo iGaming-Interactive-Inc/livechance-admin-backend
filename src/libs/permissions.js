@@ -39,7 +39,12 @@ export const PERMISSION_TYPE = {
     'admins/create-role': 'SystemManagement',
     'admins/roles': 'SystemManagement',
     'admins/update-role': 'SystemManagement',
-    'admins/login-logs': 'SystemManagement'
+    'admins/login-logs': 'SystemManagement',
+    // iBankroll Logs
+    'ibankroll/kafka-logs': 'SystemManagement',
+    'kafka-logs/download': 'SystemManagement',
+    'ibankroll/transaction-logs': 'SystemManagement',
+    'transaction-logs/download': 'SystemManagement'
   }
 }
 

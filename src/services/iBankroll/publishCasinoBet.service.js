@@ -6,6 +6,7 @@ import kafkaProducer from '../../libs/kafkaProducer.js'
 import Logger from '../../libs/logger.js'
 import { validateAmounts, validateIdentifiers, validateTimestamp } from './validators/casinoBetValidator.js'
 import { v5 as uuidv5, validate as uuidValidate } from 'uuid'
+import { logIBankrollCasinoPayload } from './logIBankrollCasinoPayload.service.js'
 
 /**
  * Publish a single casino bet to iBankroll Kafka
@@ -60,7 +61,7 @@ export const publishCasinoBet = async ({
 
     // Fetch user data
     const user = await db.User.findByPk(userId, {
-      attributes: ['id', 'userName', 'email']
+      attributes: ['id', 'userName', 'email', 'whitelisted']
     })
 
     if (!user) {
@@ -96,23 +97,47 @@ export const publishCasinoBet = async ({
 
     console.log('✌️Built casino bet message:', JSON.stringify(casinoBetMessage, null, 2))
 
-    // Publish to correct topic
-    const result = await kafkaProducer.publish('client-livechance-bets', 'casino', casinoBetMessage)
-
-    Logger.info('Casino bet published successfully:', {
-      bet_id: roundId,
-      id: sanitizedTransactionId,
-      kafka_result: result
+    // Always log to DB first, regardless of Kafka publish outcome
+    logIBankrollCasinoPayload({
+      topic: 'client-livechance-bets',
+      key: 'casino',
+      payload: casinoBetMessage,
+      whitelisted: typeof user?.whitelisted === 'boolean' ? user.whitelisted : null
     })
+
+    // Publish to Kafka (DB log is already saved above)
+    let kafkaResult = null
+    try {
+      kafkaResult = await kafkaProducer.publish('client-livechance-bets', 'casino', casinoBetMessage)
+      Logger.info('Casino bet published successfully:', {
+        bet_id: roundId,
+        id: sanitizedTransactionId,
+        kafka_result: kafkaResult
+      })
+    } catch (kafkaError) {
+      Logger.error('Failed to publish casino bet to Kafka (DB log was already saved):', {
+        error: kafkaError.message,
+        roundId,
+        transactionId
+      })
+      throw new IBankrollPublishError(
+        `Failed to publish casino bet to Kafka: ${kafkaError.message}`,
+        kafkaError
+      )
+    }
 
     return {
       success: true,
       message: 'Casino bet published to iBankroll',
       bet_id: roundId,
       id: sanitizedTransactionId,
-      kafka_result: result
+      kafka_result: kafkaResult
     }
   } catch (error) {
+    if (error instanceof IBankrollPublishError) {
+      throw error
+    }
+
     Logger.error('Failed to publish casino bet to iBankroll:', {
       error: error.message,
       stack: error.stack,
@@ -138,17 +163,17 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
   console.log('publishCasinoBetFromTransaction called with transaction:', casinoTransaction)
   try {
     // Support both tequity (actioneeId) and atomic roulette (userId) bets
-    const userId = casinoTransaction.actioneeId || casinoTransaction.userId;
-    const currencyId = casinoTransaction.currencyId;
-    const gameId = casinoTransaction.gameId;
+    const userId = casinoTransaction.actioneeId || casinoTransaction.userId
+    const currencyId = casinoTransaction.currencyId
+    const gameId = casinoTransaction.gameId
 
     const [user, currency, game] = await Promise.all([
       userId ? db.User.findByPk(userId, { attributes: ['id', 'userName', 'email'] }) : null,
       currencyId ? db.Currency.findByPk(currencyId, { attributes: ['id', 'code'] }) : null,
       gameId
         ? options.game_type === 'atomic_roulette'
-          ? db.Game.findByPk(gameId, { attributes: ['id', 'name'] })
-          : db.CasinoGame.findByPk(gameId, { attributes: ['id', 'gameName', 'title'] })
+            ? db.Game.findByPk(gameId, { attributes: ['id', 'name'] })
+            : db.CasinoGame.findByPk(gameId, { attributes: ['id', 'gameName', 'title'] })
         : null
     ])
     if (!user || !currency) {
@@ -157,21 +182,18 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
 
     // Determine bet amount and payout based on action type
     // Use payload values if provided, else fallback to DB
-    let betAmount =
+    const betAmount =
       typeof options.amount === 'number' && !isNaN(options.amount)
         ? options.amount
         : (casinoTransaction.actionType === 'bet' || casinoTransaction.actionType === 'debit')
-          ? Math.abs(casinoTransaction.amount || 0)
-          : 0;
-    let payoutAmount =
+            ? Math.abs(casinoTransaction.amount || 0)
+            : 0
+    const payoutAmount =
       typeof options.payout === 'number' && !isNaN(options.payout)
         ? options.payout
         : (casinoTransaction.actionType === 'win' || casinoTransaction.actionType === 'credit')
-          ? Math.abs(casinoTransaction.amount || 0)
-          : 0;
-
-
-
+            ? Math.abs(casinoTransaction.amount || 0)
+            : 0
 
     // Map provider names to standardized enum values
     const providerMap = {
@@ -183,7 +205,6 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
       atomic_roulette: 'AtomicRoulette'
     }
     const provider = options.provider || (options.game_type && providerMap[options.game_type.toLowerCase()] ? providerMap[options.game_type.toLowerCase()] : options.game_type)
-
 
     // Robust gameName extraction
     let gameName = 'Unknown'
@@ -276,7 +297,7 @@ export const publishCasinoBetFromTransaction = async (casinoTransaction, options
           ? options.balance_after
           : 0
     }
-    console.log('✌️publishingCasinoBet --->', publishingCasinoBet);
+    console.log('✌️publishingCasinoBet --->', publishingCasinoBet)
     return await publishCasinoBet(publishingCasinoBet)
   } catch (error) {
     console.log('error in publishCasinoBetFromTransaction:', error)
