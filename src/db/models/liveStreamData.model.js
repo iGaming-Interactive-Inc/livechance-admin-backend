@@ -75,6 +75,12 @@ export default (sequelize, DataTypes) => {
       defaultValue: 0,
       field: 'like_count'
     },
+    activeGameId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      defaultValue: null,
+      field: 'active_game_id'
+    },
     moreDetails: {
       type: DataTypes.JSONB,
       allowNull: true,
