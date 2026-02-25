@@ -138,6 +138,7 @@ export default class CreateUserService extends ServiceBase {
       // Welcome and verify user email
       const userId = newUser.dataValues.id
       const token = uuid()
+      const userName = newUser.dataValues.userName
 
       await UserTokenModel.create(
         {
@@ -149,7 +150,7 @@ export default class CreateUserService extends ServiceBase {
         { transaction: sequelizeTransaction }
       )
 
-      const verifyEmailUrl = `${config.get('user_frontend_app_url')}/verify/${userId}/${token}`
+      const verifyEmailUrl = `${config.get('user_frontend_app_url')}/verify/${userId}/${token}/${userName}`
       emailData = {
         email: userObj.email,
         verifyEmailUrl,
