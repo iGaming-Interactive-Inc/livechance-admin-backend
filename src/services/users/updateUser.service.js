@@ -1,4 +1,5 @@
 import bcrypt from 'bcrypt'
+import _ from 'lodash'
 import ServiceBase from '../../libs/serviceBase'
 import ajv from '../../libs/ajv'
 import config from '../../configs/app.config'
@@ -11,7 +12,7 @@ const schema = {
     userName: {
       type: 'string',
       // pattern: '^[a-zA-Z0-9]*$',
-      minLength: 5,
+      minLength: 3,
       maxLength: 50
     },
     emailVerified: {
@@ -66,20 +67,29 @@ export default class UpdateUserService extends ServiceBase {
 
     this.args.userName = this.args?.userName?.toLowerCase?.()
     this.args.email = this.args?.email?.toLowerCase?.()
-    const country = this.args?.country
-    const emailVerified = this.args?.emailVerified
-    const sumsubKycStatus = this.args?.sumsubKycStatus
     if (this.args.password) {
       this.args.encryptedPassword = await bcrypt.hash(
         this.args.password,
         config.get('bcrypt.hashing_rounds')
       )
     }
-    const updateFields = { emailVerified, country }
-    if (sumsubKycStatus !== undefined) {
-      updateFields.sumsubKycStatus = sumsubKycStatus
-    }
-    const user = await UserModel.update(
+    const updateFields = _({
+      email: this.args.email,
+      userName: this.args.userName,
+      emailVerified: this.args.emailVerified,
+      firstName: this.args.firstName,
+      lastName: this.args.lastName,
+      dateOfBirth: this.args.dateOfBirth,
+      signInIp: this.args.signInIp,
+      gender: this.args.gender,
+      locale: this.args.locale,
+      phone: this.args.phone,
+      country: this.args.country,
+      sumsubKycStatus: this.args.sumsubKycStatus,
+      encryptedPassword: this.args.encryptedPassword
+    }).omit(_.isUndefined).omit(_.isNull).value()
+
+    const [updatedCount] = await UserModel.update(
       updateFields,
       {
         where: { id: this.args.id },
@@ -87,6 +97,17 @@ export default class UpdateUserService extends ServiceBase {
         transaction: sequelizeTransaction
       }
     )
+
+    if (!updatedCount) {
+      return this.addError(
+        'UserNotExistsErrorType',
+        `userId: ${this.args.userId}`
+      )
+    }
+
+    const user = await UserModel.findByPk(this.args.id, {
+      transaction: sequelizeTransaction
+    })
 
     const {
       firstName,
@@ -96,15 +117,9 @@ export default class UpdateUserService extends ServiceBase {
       gender,
       locale,
       dateOfBirth,
-      phone
-    } = user
-
-    if (!user) {
-      return this.addError(
-        'UserNotExistsErrorType',
-        `userId: ${this.args.userId}`
-      )
-    }
+      phone,
+      country
+    } = user || {}
     return {
       firstName,
       lastName,
